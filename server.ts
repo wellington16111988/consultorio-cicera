@@ -10,6 +10,11 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT) || 3000;
+const MAX_AUDIO_BYTES = 30 * 1024 * 1024;
+const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
+const MAX_AUDIO_REQUESTS_PER_WINDOW = 5;
+// In-memory limit for a single server instance; use a shared store for multiple replicas.
+const audioRequestWindows = new Map<string, { startedAt: number; count: number }>();
 const isProduction = process.env.NODE_ENV === "production";
 
 const SUPABASE_URL =
@@ -59,7 +64,7 @@ function normalizeAudioMimeType(rawMime: string): string | null {
 async function startServer() {
   const app = express();
 
-  app.use(express.json({ limit: "45mb" }));
+  app.use(express.json({ limit: "41mb", strict: true }));
 
   app.get("/api/health", (_req: Request, res: Response) => {
     res.json({ ok: true });
@@ -98,10 +103,9 @@ async function startServer() {
         return;
       }
 
-      const { audioBase64, mimeType, patientContext } = req.body as {
+      const { audioBase64, mimeType } = req.body as {
         audioBase64?: unknown;
         mimeType?: unknown;
-        patientContext?: unknown;
       };
 
       if (typeof audioBase64 !== "string" || audioBase64.trim().length < 16) {
@@ -127,19 +131,36 @@ async function startServer() {
         return;
       }
 
-      if (audioBase64.length > 42 * 1024 * 1024) {
-        res.status(413).json({
-          error:
-            "O arquivo de áudio excede o limite permitido (máximo aproximado de 30 MB).",
-        });
+      const cleanBase64 = audioBase64.replace(/^data:[^;]+;base64,/, "");
+      if (
+        cleanBase64.length === 0 ||
+        cleanBase64.length % 4 !== 0 ||
+        !/^[A-Za-z0-9+/]*={0,2}$/.test(cleanBase64)
+      ) {
+        res.status(400).json({ error: "O conteúdo do áudio não está num formato Base64 válido." });
         return;
       }
 
-      const cleanBase64 = audioBase64.replace(/^data:[^;]+;base64,/, "");
-      const safeContext =
-        typeof patientContext === "string" && patientContext.trim().length > 0
-          ? patientContext.trim().slice(0, 300)
-          : "";
+      const audioBytes = Math.floor((cleanBase64.length * 3) / 4) -
+        (cleanBase64.endsWith("==") ? 2 : cleanBase64.endsWith("=") ? 1 : 0);
+      if (audioBytes > MAX_AUDIO_BYTES) {
+        res.status(413).json({ error: "O áudio excede o limite permitido de 30 MB." });
+        return;
+      }
+
+      const userId = userData.user.id;
+      const now = Date.now();
+      let usage = audioRequestWindows.get(userId);
+      if (!usage || now - usage.startedAt >= RATE_LIMIT_WINDOW_MS) {
+        usage = { startedAt: now, count: 0 };
+        audioRequestWindows.set(userId, usage);
+      }
+      if (usage.count >= MAX_AUDIO_REQUESTS_PER_WINDOW) {
+        res.setHeader("Retry-After", String(Math.ceil((RATE_LIMIT_WINDOW_MS - (now - usage.startedAt)) / 1000)));
+        res.status(429).json({ error: "Limite de 5 processamentos de áudio por 15 minutos atingido." });
+        return;
+      }
+      usage.count += 1;
 
       const systemInstruction = `Você é uma assistente técnica especializada em documentação clínica psicológica no Brasil (padrão CFP).
 Sua tarefa é analisar o áudio de uma sessão de psicoterapia (ou resumo ditado pela psicóloga após a sessão) e gerar dois documentos em português do Brasil:
@@ -157,9 +178,8 @@ Regras estritas para a Evolução Clínica:
 
 2. "transcricaoLimpa": Transcrição organizada e limpa do diálogo ou relato presente no áudio, corrigindo hesitações excessivas sem alterar o sentido clínico, identificando os interlocutores quando distinguíveis (ex.: "Psicóloga:" e "Paciente:", ou "Relato Clínico:" se for um resumo em voz única).`;
 
-      const promptText = safeContext
-        ? `Processe este áudio clínico referente ao atendimento (${safeContext}) e gere a evolução clínica estruturada e a transcrição limpa.`
-        : `Processe este áudio clínico e gere a evolução clínica estruturada e a transcrição limpa.`;
+      const promptText =
+        "Processe este áudio clínico e gere a evolução clínica estruturada e a transcrição limpa. Não infira dados de identificação.";
 
       const response = await ai.models.generateContent({
         model: "gemini-2.5-flash",
@@ -206,25 +226,34 @@ Regras estritas para a Evolução Clínica:
         return;
       }
 
-      let parsed: { evolucaoClinica?: string; transcricaoLimpa?: string };
+      let parsed: { evolucaoClinica?: unknown; transcricaoLimpa?: unknown };
       try {
         parsed = JSON.parse(rawText);
       } catch {
-        res.status(502).json({
-          error:
-            "Não foi possível estruturar a resposta da IA. Tente processar o áudio novamente.",
-        });
+        res.status(502).json({ error: "Não foi possível estruturar a resposta da IA. Tente processar o áudio novamente." });
         return;
       }
 
+      if (
+        typeof parsed.evolucaoClinica !== "string" ||
+        typeof parsed.transcricaoLimpa !== "string" ||
+        parsed.evolucaoClinica.length > 100_000 ||
+        parsed.transcricaoLimpa.length > 500_000
+      ) {
+        res.status(502).json({ error: "A resposta da IA não passou na validação de formato." });
+        return;
+      }
+
+      res.setHeader("Cache-Control", "no-store");
       res.json({
-        evolucaoClinica: parsed.evolucaoClinica ?? "",
-        transcricaoLimpa: parsed.transcricaoLimpa ?? "",
+        evolucaoClinica: parsed.evolucaoClinica,
+        transcricaoLimpa: parsed.transcricaoLimpa,
       });
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Erro desconhecido ao processar áudio.";
-      console.error("Erro no processamento clínico com Gemini:", message);
+      // Never log patient data, audio, transcript content, or provider request payloads.
+      console.error("Falha no processamento clínico com Gemini.");
 
       if (message.includes("API_KEY_INVALID") || message.includes("PERMISSION_DENIED")) {
         res.status(403).json({
