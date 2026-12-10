@@ -13,6 +13,7 @@ const PORT = Number(process.env.PORT) || 3000;
 const MAX_AUDIO_BYTES = 30 * 1024 * 1024;
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
 const MAX_AUDIO_REQUESTS_PER_WINDOW = 5;
+const MAX_AUDIO_RATE_LIMIT_ENTRIES = 5000;
 // In-memory limit for a single server instance; use a shared store for multiple replicas.
 const audioRequestWindows = new Map<string, { startedAt: number; count: number }>();
 const isProduction = process.env.NODE_ENV === "production";
@@ -150,6 +151,20 @@ async function startServer() {
 
       const userId = userData.user.id;
       const now = Date.now();
+      // Bound memory use if many distinct authenticated accounts hit this endpoint.
+      if (audioRequestWindows.size >= MAX_AUDIO_RATE_LIMIT_ENTRIES && !audioRequestWindows.has(userId)) {
+        for (const [storedUserId, storedUsage] of audioRequestWindows) {
+          if (now - storedUsage.startedAt >= RATE_LIMIT_WINDOW_MS) {
+            audioRequestWindows.delete(storedUserId);
+          }
+        }
+        while (audioRequestWindows.size >= MAX_AUDIO_RATE_LIMIT_ENTRIES) {
+          const oldestUserId = audioRequestWindows.keys().next().value;
+          if (!oldestUserId) break;
+          audioRequestWindows.delete(oldestUserId);
+        }
+      }
+
       let usage = audioRequestWindows.get(userId);
       if (!usage || now - usage.startedAt >= RATE_LIMIT_WINDOW_MS) {
         usage = { startedAt: now, count: 0 };
@@ -275,6 +290,20 @@ Regras estritas para a Evolução Clínica:
         error: "Falha ao processar o áudio com a IA. Tente novamente em instantes.",
       });
     }
+  });
+
+  // Normalize malformed/oversized JSON errors without returning parser internals.
+  app.use((error: unknown, _req: Request, res: Response, _next: (err?: unknown) => void) => {
+    const parserError = error as { type?: string; status?: number };
+    if (parserError?.type === "entity.too.large" || parserError?.status === 413) {
+      res.status(413).json({ error: "O pedido excede o tamanho máximo permitido." });
+      return;
+    }
+    if (parserError?.type === "entity.parse.failed") {
+      res.status(400).json({ error: "O corpo do pedido não contém JSON válido." });
+      return;
+    }
+    res.status(400).json({ error: "Não foi possível processar o pedido." });
   });
 
   if (!isProduction) {
