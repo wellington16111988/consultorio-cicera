@@ -55,10 +55,10 @@ function blobToBase64(blob: Blob): Promise<string> {
   });
 }
 
-function inferAudioMimeType(file: File): string {
-  if (file.type && file.type.startsWith("audio/")) {
-    return file.type;
-  }
+function inferAudioMimeType(file: File): string | null {
+  const allowedMimeTypes = ["audio/mpeg", "audio/mp3", "audio/wav", "audio/mp4", "audio/webm", "audio/ogg"];
+  const suppliedMime = file.type.toLowerCase().split(";")[0];
+  if (allowedMimeTypes.includes(suppliedMime)) return suppliedMime;
   const ext = file.name.split(".").pop()?.toLowerCase();
   switch (ext) {
     case "mp3":
@@ -72,7 +72,7 @@ function inferAudioMimeType(file: File): string {
     case "ogg":
       return "audio/ogg";
     default:
-      return "audio/mp3";
+      return null;
   }
 }
 
@@ -249,12 +249,6 @@ export function AttendanceAIView({
 
     try {
       const base64 = await blobToBase64(blob);
-      const patient = patients.find((p) => p.id === selectedPatientId);
-      const session = sessions.find((s) => s.id === selectedSessionId);
-      const contextLabel = patient
-        ? `Paciente: ${patient.fullName}${session ? `, Sessão: ${formatDateBR(session.date)} ${session.time}` : ""}`
-        : undefined;
-
       const {
         data: { session: authSession },
       } = await supabase.auth.getSession();
@@ -272,7 +266,6 @@ export function AttendanceAIView({
         body: JSON.stringify({
           audioBase64: base64,
           mimeType,
-          patientContext: contextLabel,
         }),
       });
 
@@ -438,6 +431,11 @@ export function AttendanceAIView({
     }
 
     const mimeType = inferAudioMimeType(file);
+    if (!mimeType) {
+      setAiError("Formato não suportado. Envie um ficheiro MP3, WAV, M4A, WEBM ou OGG.");
+      event.target.value = "";
+      return;
+    }
     clearAudioResources();
 
     const objectUrl = URL.createObjectURL(file);
