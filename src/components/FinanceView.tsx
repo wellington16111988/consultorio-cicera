@@ -80,10 +80,10 @@ export function FinanceView({
 
   return (
     <div className="space-y-8">
-      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#E5E0D8]">
+      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#E2DED5]">
         <div>
-          <p className="text-sm text-[#636965]">{formatMonthLabelBR(selectedMonth)}</p>
-          <h1 className="mt-1 font-display text-2xl sm:text-3xl font-medium tracking-tight text-[#2C302E]">
+          <p className="text-sm text-[#68716B]">{formatMonthLabelBR(selectedMonth)}</p>
+          <h1 className="mt-1 font-display text-2xl sm:text-3xl font-medium tracking-tight text-[#26332D]">
             Financeiro
           </h1>
         </div>
@@ -98,11 +98,11 @@ export function FinanceView({
               type="month"
               value={selectedMonth}
               onChange={(e) => setSelectedMonth(e.target.value)}
-              className="px-3 py-2 rounded-lg border border-[#DCD6CC] bg-white text-sm text-[#2C302E] tabular-nums focus:outline-none focus:border-[#4E6E5D]"
+              className="px-3 py-2 rounded-lg border border-[#D8D2C8] bg-white text-sm text-[#26332D] tabular-nums focus:outline-none focus:border-[#5A7265]"
             />
           </div>
 
-          <div className="inline-flex items-center gap-1 p-1 bg-[#F2EFE9] rounded-lg">
+          <div className="inline-flex items-center gap-1 p-1 bg-[#EFECE4] rounded-lg">
             {(["Todos", "Pendente", "Pago"] as const).map((tab) => (
               <button
                 key={tab}
@@ -110,8 +110,8 @@ export function FinanceView({
                 onClick={() => setPaymentFilter(tab)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                   paymentFilter === tab
-                    ? "bg-white text-[#2C302E] shadow-xs"
-                    : "text-[#636965] hover:text-[#2C302E]"
+                    ? "bg-white text-[#26332D] shadow-xs"
+                    : "text-[#68716B] hover:text-[#26332D]"
                 }`}
               >
                 {tab}
@@ -123,37 +123,37 @@ export function FinanceView({
 
       {/* Resumo Financeiro do Mês */}
       <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white border border-[#E5E0D8] rounded-xl p-5">
-          <p className="text-xs font-medium text-[#636965]">Recebido no mês</p>
+        <div className="bg-white border border-[#E2DED5] rounded-xl p-5">
+          <p className="text-xs font-medium text-[#68716B]">Recebido no mês</p>
           <p className="mt-2 font-display text-3xl font-medium text-[#2E664A] tabular-nums">
             {formatCurrencyBRL(totals.totalReceived)}
           </p>
         </div>
 
-        <div className="bg-white border border-[#E5E0D8] rounded-xl p-5">
-          <p className="text-xs font-medium text-[#636965]">A receber no mês</p>
+        <div className="bg-white border border-[#E2DED5] rounded-xl p-5">
+          <p className="text-xs font-medium text-[#68716B]">A receber no mês</p>
           <p className="mt-2 font-display text-3xl font-medium text-[#9A6324] tabular-nums">
             {formatCurrencyBRL(totals.totalPending)}
           </p>
         </div>
 
-        <div className="bg-white border border-[#E5E0D8] rounded-xl p-5">
-          <p className="text-xs font-medium text-[#636965]">Previsão total ({totals.activeCount} sessões)</p>
-          <p className="mt-2 font-display text-3xl font-medium text-[#2C302E] tabular-nums">
+        <div className="bg-white border border-[#E2DED5] rounded-xl p-5">
+          <p className="text-xs font-medium text-[#68716B]">Previsão total ({totals.activeCount} sessões)</p>
+          <p className="mt-2 font-display text-3xl font-medium text-[#26332D] tabular-nums">
             {formatCurrencyBRL(totals.totalProjected)}
           </p>
         </div>
       </section>
 
       {/* Tabela Financeira */}
-      <section className="bg-white border border-[#E5E0D8] rounded-xl overflow-hidden">
+      <section className="bg-white border border-[#E2DED5] rounded-xl overflow-hidden">
         {filteredSessions.length === 0 ? (
           <div className="px-6 py-12 text-center">
             <Wallet className="w-8 h-8 text-[#9BA19D] mx-auto mb-3" aria-hidden="true" />
-            <p className="text-sm font-medium text-[#2C302E]">
+            <p className="text-sm font-medium text-[#26332D]">
               Nenhuma sessão encontrada para {formatMonthLabelBR(selectedMonth)}.
             </p>
-            <p className="mt-1 text-xs text-[#636965]">
+            <p className="mt-1 text-xs text-[#68716B]">
               Selecione outro mês ou ajuste o filtro de pagamento acima.
             </p>
           </div>
@@ -161,7 +161,7 @@ export function FinanceView({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-[#FAF8F5] border-b border-[#E5E0D8] text-xs font-medium text-[#636965]">
+                <tr className="bg-[#F9F7F3] border-b border-[#E2DED5] text-xs font-medium text-[#68716B]">
                   <th className="py-3 px-6">Data e Hora</th>
                   <th className="py-3 px-4">Paciente</th>
                   <th className="py-3 px-4">Sessão</th>
@@ -170,18 +170,18 @@ export function FinanceView({
                   <th className="py-3 px-6 text-right">Ação</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E0D8] text-sm">
+              <tbody className="divide-y divide-[#E2DED5] text-sm">
                 {filteredSessions.map((session) => {
                   const patient = patientMap.get(session.patientId);
                   const isPaid = session.paymentStatus === "Pago";
 
                   return (
-                    <tr key={session.id} className="hover:bg-[#FAF8F5] transition-colors">
-                      <td className="py-3.5 px-6 tabular-nums whitespace-nowrap text-[#2C302E]">
+                    <tr key={session.id} className="hover:bg-[#F9F7F3] transition-colors">
+                      <td className="py-3.5 px-6 tabular-nums whitespace-nowrap text-[#26332D]">
                         {formatDateBR(session.date)}{" "}
-                        <span className="text-[#636965] ml-1">{session.time}</span>
+                        <span className="text-[#68716B] ml-1">{session.time}</span>
                       </td>
-                      <td className="py-3.5 px-4 font-medium text-[#2C302E]">
+                      <td className="py-3.5 px-4 font-medium text-[#26332D]">
                         {patient?.fullName ?? "Paciente não encontrado"}
                       </td>
                       <td className="py-3.5 px-4">
@@ -189,7 +189,7 @@ export function FinanceView({
                           {session.status}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 text-right font-medium text-[#2C302E] tabular-nums whitespace-nowrap">
+                      <td className="py-3.5 px-4 text-right font-medium text-[#26332D] tabular-nums whitespace-nowrap">
                         {formatCurrencyBRL(session.value)}
                       </td>
                       <td className="py-3.5 px-4">
@@ -208,7 +208,7 @@ export function FinanceView({
                           onClick={() => handleTogglePayment(session)}
                           className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium border transition-colors cursor-pointer disabled:opacity-50 ${
                             isPaid
-                              ? "border-[#E5E0D8] bg-white text-[#575E5A] hover:bg-[#F2EFE9]"
+                              ? "border-[#E2DED5] bg-white text-[#59635D] hover:bg-[#EFECE4]"
                               : "border-[#C6D6CB] bg-[#EDF2EE] text-[#2E664A] hover:bg-[#E1EAE4]"
                           }`}
                         >
