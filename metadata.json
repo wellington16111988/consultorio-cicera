@@ -1,0 +1,10 @@
+{
+  "name": "Serena · Gestão Clínica",
+  "description": "Sistema enxuto e acolhedor de gestão clínica, agenda, prontuário assistido por IA e controle financeiro para psicóloga autônoma.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
