@@ -166,21 +166,21 @@ export function PatientsView({
 
   const modalNode = isModalOpen ? (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2C302E]/35"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#26332D]/35"
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-patient-title"
     >
-      <div className="w-full max-w-xl bg-white border border-[#E5E0D8] rounded-xl shadow-lg overflow-hidden max-h-[92vh] flex flex-col">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E5E0D8] shrink-0">
-          <h2 id="modal-patient-title" className="font-display text-lg font-medium text-[#2C302E]">
+      <div className="w-full max-w-xl bg-white border border-[#E2DED5] rounded-xl shadow-lg overflow-hidden max-h-[92vh] flex flex-col">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E2DED5] shrink-0">
+          <h2 id="modal-patient-title" className="font-display text-lg font-medium text-[#26332D]">
             {editingPatient ? "Editar Ficha do Paciente" : "Cadastrar Novo Paciente"}
           </h2>
           <button
             type="button"
             onClick={() => setIsModalOpen(false)}
             aria-label="Fechar janela"
-            className="p-1.5 rounded-lg text-[#636965] hover:bg-[#F2EFE9] hover:text-[#2C302E] transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-[#68716B] hover:bg-[#EFECE4] hover:text-[#26332D] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -196,7 +196,7 @@ export function PatientsView({
           <div>
             <label
               htmlFor="patient-name"
-              className="block text-xs font-medium text-[#575E5A] mb-1.5"
+              className="block text-xs font-medium text-[#59635D] mb-1.5"
             >
               Nome completo
             </label>
@@ -206,7 +206,7 @@ export function PatientsView({
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="Ex.: Mariana Ferreira Lima"
-              className="w-full px-3 py-2 rounded-lg border border-[#DCD6CC] bg-white text-sm text-[#2C302E] focus:outline-none focus:border-[#4E6E5D]"
+              className="w-full px-3 py-2 rounded-lg border border-[#D8D2C8] bg-white text-sm text-[#26332D] focus:outline-none focus:border-[#5A7265]"
               required
             />
           </div>
@@ -215,7 +215,7 @@ export function PatientsView({
             <div>
               <label
                 htmlFor="patient-phone"
-                className="block text-xs font-medium text-[#575E5A] mb-1.5"
+                className="block text-xs font-medium text-[#59635D] mb-1.5"
               >
                 Telefone / WhatsApp
               </label>
@@ -225,14 +225,14 @@ export function PatientsView({
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="(11) 99999-9999"
-                className="w-full px-3 py-2 rounded-lg border border-[#DCD6CC] bg-white text-sm text-[#2C302E] focus:outline-none focus:border-[#4E6E5D]"
+                className="w-full px-3 py-2 rounded-lg border border-[#D8D2C8] bg-white text-sm text-[#26332D] focus:outline-none focus:border-[#5A7265]"
               />
             </div>
 
             <div>
               <label
                 htmlFor="patient-email"
-                className="block text-xs font-medium text-[#575E5A] mb-1.5"
+                className="block text-xs font-medium text-[#59635D] mb-1.5"
               >
                 E-mail
               </label>
@@ -242,7 +242,7 @@ export function PatientsView({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="paciente@exemplo.com"
-                className="w-full px-3 py-2 rounded-lg border border-[#DCD6CC] bg-white text-sm text-[#2C302E] focus:outline-none focus:border-[#4E6E5D]"
+                className="w-full px-3 py-2 rounded-lg border border-[#D8D2C8] bg-white text-sm text-[#26332D] focus:outline-none focus:border-[#5A7265]"
               />
             </div>
           </div>
@@ -250,7 +250,7 @@ export function PatientsView({
           <div>
             <label
               htmlFor="patient-emergency"
-              className="block text-xs font-medium text-[#575E5A] mb-1.5"
+              className="block text-xs font-medium text-[#59635D] mb-1.5"
             >
               Contato de emergência (nome, vínculo e telefone)
             </label>
@@ -260,14 +260,14 @@ export function PatientsView({
               value={emergencyContact}
               onChange={(e) => setEmergencyContact(e.target.value)}
               placeholder="Ex.: Carlos Lima (cônjuge) · (11) 98888-7777"
-              className="w-full px-3 py-2 rounded-lg border border-[#DCD6CC] bg-white text-sm text-[#2C302E] focus:outline-none focus:border-[#4E6E5D]"
+              className="w-full px-3 py-2 rounded-lg border border-[#D8D2C8] bg-white text-sm text-[#26332D] focus:outline-none focus:border-[#5A7265]"
             />
           </div>
 
           <div>
             <label
               htmlFor="patient-anamnesis"
-              className="block text-xs font-medium text-[#575E5A] mb-1.5"
+              className="block text-xs font-medium text-[#59635D] mb-1.5"
             >
               Anamnese / Observações iniciais
             </label>
@@ -277,22 +277,22 @@ export function PatientsView({
               value={anamnesis}
               onChange={(e) => setAnamnesis(e.target.value)}
               placeholder="Queixa inicial, histórico relevante, medicações em uso, rede de apoio..."
-              className="w-full px-3 py-2.5 rounded-lg border border-[#DCD6CC] bg-white text-sm text-[#2C302E] leading-relaxed focus:outline-none focus:border-[#4E6E5D]"
+              className="w-full px-3 py-2.5 rounded-lg border border-[#D8D2C8] bg-white text-sm text-[#26332D] leading-relaxed focus:outline-none focus:border-[#5A7265]"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#E5E0D8]">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#E2DED5]">
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}
-              className="px-4 py-2 rounded-lg border border-[#E5E0D8] text-sm font-medium text-[#575E5A] hover:bg-[#F2EFE9] transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-lg border border-[#E2DED5] text-sm font-medium text-[#59635D] hover:bg-[#EFECE4] transition-colors cursor-pointer"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 rounded-lg bg-[#4E6E5D] text-white text-sm font-medium hover:bg-[#3D584A] disabled:opacity-60 transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-lg bg-[#5A7265] text-white text-sm font-medium hover:bg-[#1F3A32] disabled:opacity-60 transition-colors cursor-pointer"
             >
               {saving ? "Salvando..." : editingPatient ? "Salvar ficha" : "Cadastrar paciente"}
             </button>
@@ -308,20 +308,20 @@ export function PatientsView({
 
     return (
       <div className="space-y-8">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#E5E0D8]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#E2DED5]">
           <div>
             <button
               type="button"
               onClick={() => onSelectPatient(null)}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#575E5A] hover:text-[#2C302E] transition-colors mb-2 cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#59635D] hover:text-[#26332D] transition-colors mb-2 cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Voltar para lista de pacientes</span>
             </button>
-            <h1 className="font-display text-2xl sm:text-3xl font-medium tracking-tight text-[#2C302E]">
+            <h1 className="font-display text-2xl sm:text-3xl font-medium tracking-tight text-[#26332D]">
               {selectedPatient.fullName}
             </h1>
-            <p className="mt-1 text-sm text-[#636965]">
+            <p className="mt-1 text-sm text-[#68716B]">
               {selectedPatient.phone || "Sem telefone"} · {selectedPatient.email || "Sem e-mail"}
             </p>
           </div>
@@ -330,7 +330,7 @@ export function PatientsView({
             <button
               type="button"
               onClick={() => openEditPatientModal(selectedPatient)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#E5E0D8] bg-white text-sm font-medium text-[#2C302E] hover:bg-[#F2EFE9] transition-colors whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#E2DED5] bg-white text-sm font-medium text-[#26332D] hover:bg-[#EFECE4] transition-colors whitespace-nowrap cursor-pointer"
             >
               <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Editar ficha</span>
@@ -338,7 +338,7 @@ export function PatientsView({
             <button
               type="button"
               onClick={() => onStartAttendance(selectedPatient.id)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#4E6E5D] text-white text-sm font-medium hover:bg-[#3D584A] transition-colors whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#5A7265] text-white text-sm font-medium hover:bg-[#1F3A32] transition-colors whitespace-nowrap cursor-pointer"
             >
               <Mic className="w-4 h-4" aria-hidden="true" />
               <span>Novo Atendimento &amp; IA</span>
@@ -347,17 +347,17 @@ export function PatientsView({
         </div>
 
         {/* Dados Cadastrais & Anamnese */}
-        <section className="bg-white border border-[#E5E0D8] rounded-xl p-6 space-y-5">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pb-5 border-b border-[#E5E0D8]">
+        <section className="bg-white border border-[#E2DED5] rounded-xl p-6 space-y-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pb-5 border-b border-[#E2DED5]">
             <div>
-              <h2 className="text-xs font-medium text-[#636965]">Contato de emergência</h2>
-              <p className="mt-1 text-sm text-[#2C302E]">
+              <h2 className="text-xs font-medium text-[#68716B]">Contato de emergência</h2>
+              <p className="mt-1 text-sm text-[#26332D]">
                 {selectedPatient.emergencyContact || "Não informado"}
               </p>
             </div>
             <div>
-              <h2 className="text-xs font-medium text-[#636965]">Resumo de acompanhamento</h2>
-              <p className="mt-1 text-sm text-[#2C302E] tabular-nums">
+              <h2 className="text-xs font-medium text-[#68716B]">Resumo de acompanhamento</h2>
+              <p className="mt-1 text-sm text-[#26332D] tabular-nums">
                 {patientSessions.length} sessões registradas · {patientRecords.length} evoluções no
                 prontuário
               </p>
@@ -365,10 +365,10 @@ export function PatientsView({
           </div>
 
           <div>
-            <h2 className="text-xs font-medium text-[#636965]">
+            <h2 className="text-xs font-medium text-[#68716B]">
               Anamnese e Observações Iniciais
             </h2>
-            <p className="mt-2 text-sm text-[#2C302E] leading-relaxed whitespace-pre-line">
+            <p className="mt-2 text-sm text-[#26332D] leading-relaxed whitespace-pre-line">
               {selectedPatient.anamnesis || "Nenhuma observação inicial registrada."}
             </p>
           </div>
@@ -377,21 +377,21 @@ export function PatientsView({
         {/* Histórico de Prontuários / Evoluções */}
         <section className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-xl font-medium text-[#2C302E]">
+            <h2 className="font-display text-xl font-medium text-[#26332D]">
               Prontuário e Evoluções Clínicas
             </h2>
-            <span className="text-xs text-[#636965] tabular-nums">
+            <span className="text-xs text-[#68716B] tabular-nums">
               Ordem cronológica (mais recente primeiro)
             </span>
           </div>
 
           {patientRecords.length === 0 ? (
-            <div className="bg-white border border-[#E5E0D8] rounded-xl p-8 text-center">
+            <div className="bg-white border border-[#E2DED5] rounded-xl p-8 text-center">
               <FileText className="w-8 h-8 text-[#9BA19D] mx-auto mb-3" aria-hidden="true" />
-              <p className="text-sm font-medium text-[#2C302E]">
+              <p className="text-sm font-medium text-[#26332D]">
                 Nenhuma evolução clínica salva para este paciente.
               </p>
-              <p className="mt-1 text-xs text-[#636965]">
+              <p className="mt-1 text-xs text-[#68716B]">
                 Inicie um atendimento na aba &ldquo;Atendimento &amp; IA&rdquo; para gravar ou enviar
                 o áudio da sessão.
               </p>
@@ -407,32 +407,32 @@ export function PatientsView({
                 return (
                   <article
                     key={record.id}
-                    className="bg-white border border-[#E5E0D8] rounded-xl overflow-hidden"
+                    className="bg-white border border-[#E2DED5] rounded-xl overflow-hidden"
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2 px-6 py-4 bg-[#FAF8F5] border-b border-[#E5E0D8]">
-                      <div className="text-sm font-medium text-[#2C302E]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 px-6 py-4 bg-[#F9F7F3] border-b border-[#E2DED5]">
+                      <div className="text-sm font-medium text-[#26332D]">
                         {linkedSession
                           ? `Sessão de ${formatDateBR(linkedSession.date)} às ${linkedSession.time}`
                           : `Registro de ${formatDateTimeISO(record.createdAt)}`}
                       </div>
-                      <div className="text-xs text-[#636965] tabular-nums">
+                      <div className="text-xs text-[#68716B] tabular-nums">
                         Salvo em {formatDateTimeISO(record.createdAt)}
                       </div>
                     </div>
 
                     <div className="p-6 space-y-5">
                       <div>
-                        <h3 className="text-xs font-semibold text-[#4E6E5D] mb-2">
+                        <h3 className="text-xs font-semibold text-[#5A7265] mb-2">
                           Evolução Clínica Estruturada
                         </h3>
-                        <div className="text-sm text-[#2C302E] leading-relaxed whitespace-pre-line">
+                        <div className="text-sm text-[#26332D] leading-relaxed whitespace-pre-line">
                           {record.structuredEvolution}
                         </div>
                       </div>
 
                       {record.privateNotes && (
-                        <div className="pt-4 border-t border-[#E5E0D8]">
-                          <h3 className="text-xs font-semibold text-[#636965] mb-1.5">
+                        <div className="pt-4 border-t border-[#E2DED5]">
+                          <h3 className="text-xs font-semibold text-[#68716B] mb-1.5">
                             Anotações Privadas da Psicóloga
                           </h3>
                           <p className="text-sm text-[#3F4542] leading-relaxed whitespace-pre-line">
@@ -442,11 +442,11 @@ export function PatientsView({
                       )}
 
                       {record.cleanTranscript && (
-                        <div className="pt-4 border-t border-[#E5E0D8]">
+                        <div className="pt-4 border-t border-[#E2DED5]">
                           <button
                             type="button"
                             onClick={() => toggleTranscript(record.id)}
-                            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4E6E5D] hover:text-[#3D584A] cursor-pointer"
+                            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5A7265] hover:text-[#1F3A32] cursor-pointer"
                           >
                             {isExpanded ? (
                               <>
@@ -462,7 +462,7 @@ export function PatientsView({
                           </button>
 
                           {isExpanded && (
-                            <div className="mt-3 p-4 rounded-lg bg-[#FAF8F5] border border-[#E5E0D8] text-xs text-[#3F4542] leading-relaxed whitespace-pre-line">
+                            <div className="mt-3 p-4 rounded-lg bg-[#F9F7F3] border border-[#E2DED5] text-xs text-[#3F4542] leading-relaxed whitespace-pre-line">
                               {record.cleanTranscript}
                             </div>
                           )}
@@ -477,29 +477,29 @@ export function PatientsView({
         </section>
 
         {/* Histórico de Sessões */}
-        <section className="bg-white border border-[#E5E0D8] rounded-xl overflow-hidden">
-          <div className="px-6 py-4 border-b border-[#E5E0D8]">
-            <h2 className="font-display text-lg font-medium text-[#2C302E]">
+        <section className="bg-white border border-[#E2DED5] rounded-xl overflow-hidden">
+          <div className="px-6 py-4 border-b border-[#E2DED5]">
+            <h2 className="font-display text-lg font-medium text-[#26332D]">
               Histórico de Sessões
             </h2>
           </div>
           {patientSessions.length === 0 ? (
-            <p className="px-6 py-8 text-sm text-[#636965] text-center">
+            <p className="px-6 py-8 text-sm text-[#68716B] text-center">
               Nenhuma sessão cadastrada para este paciente.
             </p>
           ) : (
-            <div className="divide-y divide-[#E5E0D8]">
+            <div className="divide-y divide-[#E2DED5]">
               {patientSessions.map((ses) => (
                 <div
                   key={ses.id}
                   className="flex flex-wrap items-center justify-between gap-3 px-6 py-3.5 text-sm"
                 >
                   <div className="flex items-center gap-3">
-                    <span className="font-medium text-[#2C302E] tabular-nums">
+                    <span className="font-medium text-[#26332D] tabular-nums">
                       {formatDateBR(ses.date)}
                     </span>
-                    <span className="text-[#636965] tabular-nums">{ses.time}</span>
-                    <span className="text-[#636965]" aria-hidden="true">
+                    <span className="text-[#68716B] tabular-nums">{ses.time}</span>
+                    <span className="text-[#68716B]" aria-hidden="true">
                       ·
                     </span>
                     <span className={`font-medium ${getSessionStatusStyle(ses.status)}`}>
@@ -507,7 +507,7 @@ export function PatientsView({
                     </span>
                   </div>
                   <div className="flex items-center gap-4">
-                    <span className="text-[#2C302E] tabular-nums">
+                    <span className="text-[#26332D] tabular-nums">
                       {formatCurrencyBRL(ses.value)}
                     </span>
                     <span
@@ -518,7 +518,7 @@ export function PatientsView({
                     <button
                       type="button"
                       onClick={() => onStartAttendance(selectedPatient.id, ses.id)}
-                      className="text-xs font-medium text-[#4E6E5D] hover:underline cursor-pointer"
+                      className="text-xs font-medium text-[#5A7265] hover:underline cursor-pointer"
                     >
                       Abrir no Atendimento
                     </button>
@@ -537,12 +537,12 @@ export function PatientsView({
   // Lista Geral de Pacientes
   return (
     <div className="space-y-8">
-      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#E5E0D8]">
+      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#E2DED5]">
         <div>
-          <p className="text-sm text-[#636965] tabular-nums">
+          <p className="text-sm text-[#68716B] tabular-nums">
             {patients.length} {patients.length === 1 ? "paciente ativo" : "pacientes ativos"}
           </p>
-          <h1 className="mt-1 font-display text-2xl sm:text-3xl font-medium tracking-tight text-[#2C302E]">
+          <h1 className="mt-1 font-display text-2xl sm:text-3xl font-medium tracking-tight text-[#26332D]">
             Pacientes
           </h1>
         </div>
@@ -550,7 +550,7 @@ export function PatientsView({
         <button
           type="button"
           onClick={openNewPatientModal}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#4E6E5D] text-white text-sm font-medium hover:bg-[#3D584A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#5A7265] text-white text-sm font-medium hover:bg-[#1F3A32] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
           <span>Novo Paciente</span>
@@ -568,23 +568,23 @@ export function PatientsView({
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           placeholder="Buscar por nome, telefone ou e-mail..."
-          className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-[#DCD6CC] bg-white text-sm text-[#2C302E] placeholder:text-[#8A918D] focus:outline-none focus:border-[#4E6E5D]"
+          className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-[#D8D2C8] bg-white text-sm text-[#26332D] placeholder:text-[#8A918D] focus:outline-none focus:border-[#5A7265]"
         />
       </div>
 
       {/* Patient Directory */}
       {filteredPatients.length === 0 ? (
-        <div className="bg-white border border-[#E5E0D8] rounded-xl p-12 text-center">
+        <div className="bg-white border border-[#E2DED5] rounded-xl p-12 text-center">
           <UserPlus className="w-8 h-8 text-[#9BA19D] mx-auto mb-3" aria-hidden="true" />
-          <p className="text-sm font-medium text-[#2C302E]">Nenhum paciente encontrado.</p>
-          <p className="mt-1 text-xs text-[#636965]">
+          <p className="text-sm font-medium text-[#26332D]">Nenhum paciente encontrado.</p>
+          <p className="mt-1 text-xs text-[#68716B]">
             {searchTerm
               ? "Tente buscar por outro termo ou limpe o filtro."
               : "Cadastre seu primeiro paciente para iniciar os prontuários."}
           </p>
         </div>
       ) : (
-        <div className="bg-white border border-[#E5E0D8] rounded-xl divide-y divide-[#E5E0D8] overflow-hidden">
+        <div className="bg-white border border-[#E2DED5] rounded-xl divide-y divide-[#E2DED5] overflow-hidden">
           {filteredPatients.map((patient) => {
             const countRecords = clinicalRecords.filter((r) => r.patientId === patient.id).length;
             const countSessions = sessions.filter((s) => s.patientId === patient.id).length;
@@ -601,22 +601,22 @@ export function PatientsView({
                     onSelectPatient(patient.id);
                   }
                 }}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-6 py-4 hover:bg-[#FAF8F5] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#4E6E5D]"
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-6 py-4 hover:bg-[#F9F7F3] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#5A7265]"
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[#2C302E] truncate">
+                  <p className="text-sm font-semibold text-[#26332D] truncate">
                     {patient.fullName}
                   </p>
-                  <p className="mt-0.5 text-xs text-[#636965] truncate">
+                  <p className="mt-0.5 text-xs text-[#68716B] truncate">
                     {patient.phone || "Sem telefone"} · {patient.email || "Sem e-mail"}
                   </p>
                 </div>
 
-                <div className="flex items-center gap-4 text-xs text-[#636965] shrink-0 tabular-nums">
+                <div className="flex items-center gap-4 text-xs text-[#68716B] shrink-0 tabular-nums">
                   <span>{countSessions} sessões</span>
                   <span aria-hidden="true">·</span>
                   <span>{countRecords} evoluções</span>
-                  <span className="text-[#4E6E5D] font-medium ml-2">Abrir ficha &rarr;</span>
+                  <span className="text-[#5A7265] font-medium ml-2">Abrir ficha &rarr;</span>
                 </div>
               </div>
             );
