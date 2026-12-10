@@ -6,10 +6,12 @@ import { DashboardAgendaView } from "./components/DashboardAgendaView";
 import { PatientsView } from "./components/PatientsView";
 import { AttendanceAIView } from "./components/AttendanceAIView";
 import { FinanceView } from "./components/FinanceView";
+import { ClinicalAuditView } from "./components/ClinicalAuditView";
 import { supabase } from "./lib/supabase";
 import { clinicRepository } from "./services/clinicRepository";
 import {
   ClinicalRecord,
+  ClinicalAuditEntry,
   NewClinicalRecordInput,
   NewPatientInput,
   NewSessionInput,
@@ -29,6 +31,7 @@ export default function App() {
   const [patients, setPatients] = useState<Patient[]>([]);
   const [sessions, setSessions] = useState<Session[]>([]);
   const [clinicalRecords, setClinicalRecords] = useState<ClinicalRecord[]>([]);
+  const [auditEntries, setAuditEntries] = useState<ClinicalAuditEntry[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -91,6 +94,7 @@ export default function App() {
       setPatients([]);
       setSessions([]);
       setClinicalRecords([]);
+      setAuditEntries([]);
       setIsLoaded(false);
       setLoadError(null);
       return;
@@ -104,6 +108,7 @@ export default function App() {
     setPatients([]);
     setSessions([]);
     setClinicalRecords([]);
+    setAuditEntries([]);
     setSelectedPatientId(null);
     setAttendancePatientId(null);
     setAttendanceSessionId(null);
@@ -146,6 +151,16 @@ export default function App() {
     return created;
   };
 
+  const handleLoadAuditLog = async () => {
+    try {
+      setLoadError(null);
+      const entries = await clinicRepository.loadClinicalAuditLog();
+      setAuditEntries(entries);
+    } catch (error) {
+      setLoadError(error instanceof Error ? error.message : "Não foi possível carregar o histórico clínico.");
+    }
+  };
+
   const handleStartAttendance = (patientId: string, sessionId?: string) => {
     setAttendancePatientId(patientId);
     setAttendanceSessionId(sessionId ?? null);
@@ -159,6 +174,7 @@ export default function App() {
 
   const handleSelectTab = (tab: AppTab) => {
     setActiveTab(tab);
+    if (tab === "historico") void handleLoadAuditLog();
     if (tab !== "pacientes") {
       setSelectedPatientId(null);
     }
@@ -252,6 +268,14 @@ export default function App() {
                   onUpdateSession={handleUpdateSession}
                   onSaveClinicalRecord={handleSaveClinicalRecord}
                   onOpenPatientChart={handleOpenPatientChart}
+                />
+              )}
+
+              {activeTab === "historico" && (
+                <ClinicalAuditView
+                  entries={auditEntries}
+                  patients={patients}
+                  onRefresh={() => void handleLoadAuditLog()}
                 />
               )}
 
