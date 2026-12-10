@@ -123,6 +123,8 @@ export function AttendanceAIView({
   const levelRafRef = useRef<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const pendingAudioBlobRef = useRef<Blob | null>(null);
+  const audioPreviewUrlRef = useRef<string | null>(null);
+  const processingAbortControllerRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     if (initialPatientId) {
@@ -184,9 +186,9 @@ export function AttendanceAIView({
     mediaRecorderRef.current = null;
     audioChunksRef.current = [];
     pendingAudioBlobRef.current = null;
-    if (audioPreviewUrl) {
-      URL.revokeObjectURL(audioPreviewUrl);
-    }
+    const previewUrl = audioPreviewUrlRef.current ?? audioPreviewUrl;
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    audioPreviewUrlRef.current = null;
     setAudioPreviewUrl(null);
     setAudioFileName(null);
     setAudioLevel(0);
@@ -208,6 +210,20 @@ export function AttendanceAIView({
       }
       if (audioContextRef.current) {
         audioContextRef.current.close().catch(() => undefined);
+      }
+      processingAbortControllerRef.current?.abort();
+      processingAbortControllerRef.current = null;
+      const recorder = mediaRecorderRef.current;
+      if (recorder && recorder.state !== "inactive") {
+        recorder.ondataavailable = null;
+        recorder.onstop = null;
+        recorder.stop();
+      }
+      audioChunksRef.current = [];
+      pendingAudioBlobRef.current = null;
+      if (audioPreviewUrlRef.current) {
+        URL.revokeObjectURL(audioPreviewUrlRef.current);
+        audioPreviewUrlRef.current = null;
       }
     };
   }, []);
@@ -246,6 +262,9 @@ export function AttendanceAIView({
     setIsProcessingAI(true);
     setAiError(null);
     setSaveSuccessPatientId(null);
+    const controller = new AbortController();
+    processingAbortControllerRef.current?.abort();
+    processingAbortControllerRef.current = controller;
 
     try {
       const base64 = await blobToBase64(blob);
@@ -267,6 +286,7 @@ export function AttendanceAIView({
           audioBase64: base64,
           mimeType,
         }),
+        signal: controller.signal,
       });
 
       const payload = (await response.json()) as {
@@ -285,11 +305,15 @@ export function AttendanceAIView({
       setCleanTranscript(payload.transcricaoLimpa || "");
       setAudioFileName(label);
     } catch (err) {
+      if (controller.signal.aborted) return;
       const message =
         err instanceof Error ? err.message : "Erro ao processar o áudio.";
       setAiError(message);
     } finally {
-      setIsProcessingAI(false);
+      if (processingAbortControllerRef.current === controller) {
+        processingAbortControllerRef.current = null;
+      }
+      if (!controller.signal.aborted) setIsProcessingAI(false);
     }
   };
 
@@ -402,6 +426,7 @@ export function AttendanceAIView({
       }
 
       const objectUrl = URL.createObjectURL(blob);
+      audioPreviewUrlRef.current = objectUrl;
       setAudioPreviewUrl(objectUrl);
       pendingAudioBlobRef.current = blob;
 
@@ -439,6 +464,7 @@ export function AttendanceAIView({
     clearAudioResources();
 
     const objectUrl = URL.createObjectURL(file);
+    audioPreviewUrlRef.current = objectUrl;
     setAudioPreviewUrl(objectUrl);
     pendingAudioBlobRef.current = file;
 
