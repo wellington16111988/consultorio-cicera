@@ -4,7 +4,7 @@
   "outputDirectory": "dist",
   "installCommand": "bun install --frozen-lockfile",
   "functions": {
-    "api/clinical/process-audio.ts": {
+    "api/clinical/process-audio.js": {
       "maxDuration": 60
     }
   }
