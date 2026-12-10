@@ -26,6 +26,7 @@ interface DashboardAgendaViewProps {
   onUpdateSession: (id: string, input: UpdateSessionInput) => Promise<void>;
   onStartAttendance: (patientId: string, sessionId: string) => void;
   onOpenPatient: (patientId: string) => void;
+  onNavigateToPatients: () => void;
 }
 
 const SESSION_STATUS_OPTIONS: SessionStatus[] = [
@@ -44,6 +45,7 @@ export function DashboardAgendaView({
   onUpdateSession,
   onStartAttendance,
   onOpenPatient,
+  onNavigateToPatients,
 }: DashboardAgendaViewProps) {
   const currentMonthKey = getCurrentMonthKey();
   const todayStr = getTodayDateInput();
@@ -134,8 +136,8 @@ export function DashboardAgendaView({
     e.preventDefault();
     setFormError("");
 
-    if (!patientId) {
-      setFormError("Selecione um paciente.");
+    if (patients.length === 0 || !patientId) {
+      setFormError("Cadastre primeiro um paciente para poder agendar uma sessão.");
       return;
     }
 
@@ -187,8 +189,8 @@ export function DashboardAgendaView({
         <button
           type="button"
           onClick={openNewModal}
-          disabled={patients.length === 0}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#4E6E5D] text-white text-sm font-medium hover:bg-[#3D584A] disabled:opacity-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          aria-haspopup="dialog"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#4E6E5D] text-white text-sm font-medium hover:bg-[#3D584A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
           <span>Agendar Sessão</span>
@@ -371,6 +373,24 @@ export function DashboardAgendaView({
             </div>
 
             <form onSubmit={handleSubmit} className="p-6 space-y-4">
+              {patients.length === 0 && !editingSession && (
+                <div className="rounded-lg border border-[#E8D8B8] bg-[#FBF5E9] p-4">
+                  <p className="text-sm font-semibold text-[#805B24]">Ainda não existem pacientes cadastrados.</p>
+                  <p className="mt-1 text-xs leading-relaxed text-[#805B24]">
+                    Para agendar uma sessão, primeiro é necessário criar o registo do paciente.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsModalOpen(false);
+                      onNavigateToPatients();
+                    }}
+                    className="mt-3 inline-flex items-center rounded-lg bg-[#4E6E5D] px-3 py-2 text-xs font-semibold text-white hover:bg-[#3D584A] cursor-pointer"
+                  >
+                    Ir para Pacientes
+                  </button>
+                </div>
+              )}
               {formError && (
                 <div className="p-3 rounded-lg bg-[#F9ECEC] text-[#9E4747] text-xs font-medium">
                   {formError}
@@ -390,7 +410,9 @@ export function DashboardAgendaView({
                   onChange={(e) => setPatientId(e.target.value)}
                   className="w-full px-3 py-2 rounded-lg border border-[#DCD6CC] bg-white text-sm text-[#2C302E] focus:outline-none focus:border-[#4E6E5D]"
                   required
+                  disabled={patients.length === 0}
                 >
+                  {patients.length === 0 && <option value="">Nenhum paciente cadastrado</option>}
                   {patients.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.fullName}
@@ -506,7 +528,7 @@ export function DashboardAgendaView({
                 </button>
                 <button
                   type="submit"
-                  disabled={saving}
+                  disabled={saving || patients.length === 0}
                   className="px-4 py-2 rounded-lg bg-[#4E6E5D] text-white text-sm font-medium hover:bg-[#3D584A] disabled:opacity-60 transition-colors cursor-pointer"
                 >
                   {saving ? "Salvando..." : editingSession ? "Salvar alterações" : "Confirmar agendamento"}
