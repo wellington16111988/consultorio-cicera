@@ -1,6 +1,6 @@
-import { Calendar, Users, Mic, Wallet, Menu, X, LogOut, History } from "lucide-react";
+import { Calendar, LayoutDashboard, Users, Mic, Wallet, Menu, X, LogOut, History } from "lucide-react";
 
-export type AppTab = "agenda" | "pacientes" | "atendimento" | "financeiro" | "historico";
+export type AppTab = "dashboard" | "agenda" | "pacientes" | "atendimento" | "financeiro" | "historico";
 
 interface SidebarProps {
   activeTab: AppTab;
@@ -12,7 +12,8 @@ interface SidebarProps {
 }
 
 const NAV_ITEMS: { id: AppTab; label: string; icon: typeof Calendar }[] = [
-  { id: "agenda", label: "Dashboard / Agenda", icon: Calendar },
+  { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { id: "agenda", label: "Agenda", icon: Calendar },
   { id: "pacientes", label: "Pacientes", icon: Users },
   { id: "atendimento", label: "Atendimento & IA", icon: Mic },
   { id: "financeiro", label: "Financeiro", icon: Wallet },
