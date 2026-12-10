@@ -4,177 +4,322 @@ export type Json =
   | boolean
   | null
   | { [key: string]: Json | undefined }
-  | Json[];
-
-type Relationship = {
-  foreignKeyName: string;
-  columns: string[];
-  isOneToOne: boolean;
-  referencedRelation: string;
-  referencedColumns: string[];
-};
+  | Json[]
 
 export type Database = {
-  __InternalSupabase: { PostgrestVersion: "17.1" };
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.1"
+  }
   public: {
     Tables: {
       clinical_note_audit_log: {
         Row: {
-          id: string;
-          clinical_note_id: string;
-          owner_user_id: string;
-          actor_user_id: string | null;
-          event_type: string;
-          old_record: Json;
-          new_record: Json | null;
-          changed_at: string;
-        };
+          actor_user_id: string | null
+          changed_at: string
+          clinical_note_id: string
+          event_type: string
+          id: string
+          new_record: Json | null
+          old_record: NonNullable<Json>
+          owner_user_id: string
+        }
+        ComputedFields: never
         Insert: {
-          id?: string;
-          clinical_note_id: string;
-          owner_user_id: string;
-          actor_user_id?: string | null;
-          event_type: string;
-          old_record: Json;
-          new_record?: Json | null;
-          changed_at?: string;
-        };
+          actor_user_id?: string | null
+          changed_at?: string
+          clinical_note_id: string
+          event_type: string
+          id?: string
+          new_record?: Json | null
+          old_record: NonNullable<Json>
+          owner_user_id: string
+        }
         Update: {
-          id?: string;
-          clinical_note_id?: string;
-          owner_user_id?: string;
-          actor_user_id?: string | null;
-          event_type?: string;
-          old_record?: Json;
-          new_record?: Json | null;
-          changed_at?: string;
-        };
-        Relationships: Relationship[];
-      };
-      patients: {
-        Row: {
-          id: string;
-          user_id: string;
-          full_name: string;
-          phone: string | null;
-          email: string | null;
-          emergency_contact: string | null;
-          anamnesis: string | null;
-          status: string | null;
-          created_at: string;
-          updated_at: string;
-        };
-        Insert: {
-          id?: string;
-          user_id?: string;
-          full_name: string;
-          phone?: string | null;
-          email?: string | null;
-          emergency_contact?: string | null;
-          anamnesis?: string | null;
-          status?: string | null;
-          created_at?: string;
-          updated_at?: string;
-        };
-        Update: {
-          id?: string;
-          user_id?: string;
-          full_name?: string;
-          phone?: string | null;
-          email?: string | null;
-          emergency_contact?: string | null;
-          anamnesis?: string | null;
-          status?: string | null;
-          created_at?: string;
-          updated_at?: string;
-        };
-        Relationships: Relationship[];
-      };
-      sessions: {
-        Row: {
-          id: string;
-          user_id: string;
-          patient_id: string;
-          session_date: string;
-          status: string | null;
-          price: number | null;
-          payment_status: string | null;
-          created_at: string;
-          updated_at: string;
-        };
-        Insert: {
-          id?: string;
-          user_id?: string;
-          patient_id: string;
-          session_date: string;
-          status?: string | null;
-          price?: number | null;
-          payment_status?: string | null;
-          created_at?: string;
-          updated_at?: string;
-        };
-        Update: {
-          id?: string;
-          user_id?: string;
-          patient_id?: string;
-          session_date?: string;
-          status?: string | null;
-          price?: number | null;
-          payment_status?: string | null;
-          created_at?: string;
-          updated_at?: string;
-        };
-        Relationships: Relationship[];
-      };
+          actor_user_id?: string | null
+          changed_at?: string
+          clinical_note_id?: string
+          event_type?: string
+          id?: string
+          new_record?: Json | null
+          old_record?: NonNullable<Json>
+          owner_user_id?: string
+        }
+        Relationships: []
+      }
       clinical_notes: {
         Row: {
-          id: string;
-          user_id: string;
-          session_id: string | null;
-          patient_id: string;
-          raw_transcription: string | null;
-          structured_summary: string;
-          private_notes: string | null;
-          created_at: string;
-          updated_at: string;
-        };
+          created_at: string
+          id: string
+          patient_id: string
+          private_notes: string | null
+          raw_transcription: string | null
+          session_id: string | null
+          structured_summary: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
         Insert: {
-          id?: string;
-          user_id?: string;
-          session_id?: string | null;
-          patient_id: string;
-          raw_transcription?: string | null;
-          structured_summary: string;
-          private_notes?: string | null;
-          created_at?: string;
-          updated_at?: string;
-        };
+          created_at?: string
+          id?: string
+          patient_id: string
+          private_notes?: string | null
+          raw_transcription?: string | null
+          session_id?: string | null
+          structured_summary: string
+          updated_at?: string
+          user_id?: string
+        }
         Update: {
-          id?: string;
-          user_id?: string;
-          session_id?: string | null;
-          patient_id?: string;
-          raw_transcription?: string | null;
-          structured_summary?: string;
-          private_notes?: string | null;
-          created_at?: string;
-          updated_at?: string;
-        };
-        Relationships: Relationship[];
-      };
-    };
-    Views: Record<string, never>;
-    Functions: Record<string, never>;
-    Enums: Record<string, never>;
-    CompositeTypes: Record<string, never>;
-  };
-};
+          created_at?: string
+          id?: string
+          patient_id?: string
+          private_notes?: string | null
+          raw_transcription?: string | null
+          session_id?: string | null
+          structured_summary?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clinical_notes_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "clinical_notes_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      patients: {
+        Row: {
+          anamnesis: string | null
+          created_at: string
+          email: string | null
+          emergency_contact: string | null
+          full_name: string
+          id: string
+          phone: string | null
+          status: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          anamnesis?: string | null
+          created_at?: string
+          email?: string | null
+          emergency_contact?: string | null
+          full_name: string
+          id?: string
+          phone?: string | null
+          status?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          anamnesis?: string | null
+          created_at?: string
+          email?: string | null
+          emergency_contact?: string | null
+          full_name?: string
+          id?: string
+          phone?: string | null
+          status?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      sessions: {
+        Row: {
+          created_at: string
+          id: string
+          patient_id: string
+          payment_status: string | null
+          price: number | null
+          session_date: string
+          status: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          patient_id: string
+          payment_status?: string | null
+          price?: number | null
+          session_date: string
+          status?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          patient_id?: string
+          payment_status?: string | null
+          price?: number | null
+          session_date?: string
+          status?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sessions_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      [_ in never]: never
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
 
-export type Tables<T extends keyof Database["public"]["Tables"]> =
-  Database["public"]["Tables"][T]["Row"];
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
 
-export type TablesInsert<T extends keyof Database["public"]["Tables"]> =
-  Database["public"]["Tables"][T]["Insert"];
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
 
-export type TablesUpdate<T extends keyof Database["public"]["Tables"]> =
-  Database["public"]["Tables"][T]["Update"];
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {},
+  },
+} as const
