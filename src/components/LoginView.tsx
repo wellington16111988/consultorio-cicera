@@ -47,8 +47,8 @@ export function LoginView() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#FAF8F5] px-4 py-12">
-      <div className="w-full max-w-md bg-white border border-[#E5E0D8] rounded-xl p-8 sm:p-10">
+    <div className="min-h-screen flex items-center justify-center bg-[#F9F7F3] px-4 py-12">
+      <div className="w-full max-w-md bg-white border border-[#E2DED5] rounded-xl p-8 sm:p-10">
         <div className="text-center mb-8">
           <img
             src="https://ciceraalvespsicologa.com/wp-content/uploads/2026/11/psicologa-cicera-alves-da-silva-tcc.webp"
@@ -68,7 +68,7 @@ export function LoginView() {
             decoding="async"
             className="mx-auto h-auto w-full max-w-[250px] object-contain"
           />
-          <p className="mt-2 text-sm text-[#636965]">Consultório de Psicologia</p>
+          <p className="mt-2 text-sm text-[#68716B]">Consultório de Psicologia</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5" noValidate>
@@ -84,7 +84,7 @@ export function LoginView() {
           <div>
             <label
               htmlFor="login-email"
-              className="block text-xs font-medium text-[#575E5A] mb-1.5"
+              className="block text-xs font-medium text-[#59635D] mb-1.5"
             >
               E-mail profissional
             </label>
@@ -95,7 +95,7 @@ export function LoginView() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="seuemail@consultorio.com.br"
-              className="w-full px-3.5 py-2.5 rounded-lg border border-[#DCD6CC] bg-white text-sm text-[#2C302E] placeholder:text-[#9BA19D] focus:outline-none focus:border-[#4E6E5D]"
+              className="w-full px-3.5 py-2.5 rounded-lg border border-[#D8D2C8] bg-white text-sm text-[#26332D] placeholder:text-[#9BA19D] focus:outline-none focus:border-[#5A7265]"
               required
             />
           </div>
@@ -103,7 +103,7 @@ export function LoginView() {
           <div>
             <label
               htmlFor="login-password"
-              className="block text-xs font-medium text-[#575E5A] mb-1.5"
+              className="block text-xs font-medium text-[#59635D] mb-1.5"
             >
               Senha
             </label>
@@ -115,14 +115,14 @@ export function LoginView() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Digite sua senha"
-                className="w-full pl-3.5 pr-10 py-2.5 rounded-lg border border-[#DCD6CC] bg-white text-sm text-[#2C302E] placeholder:text-[#9BA19D] focus:outline-none focus:border-[#4E6E5D]"
+                className="w-full pl-3.5 pr-10 py-2.5 rounded-lg border border-[#D8D2C8] bg-white text-sm text-[#26332D] placeholder:text-[#9BA19D] focus:outline-none focus:border-[#5A7265]"
                 required
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-[#6D7470] hover:text-[#2C302E] transition-colors cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-[#6D7470] hover:text-[#26332D] transition-colors cursor-pointer"
               >
                 {showPassword ? (
                   <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -136,7 +136,7 @@ export function LoginView() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#4E6E5D] text-white text-sm font-medium hover:bg-[#3D584A] disabled:opacity-60 transition-colors cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#5A7265] text-white text-sm font-medium hover:bg-[#1F3A32] disabled:opacity-60 transition-colors cursor-pointer"
           >
             {loading ? (
               <>
@@ -152,7 +152,7 @@ export function LoginView() {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-xs text-[#636965]">
+        <p className="mt-6 text-center text-xs text-[#68716B]">
           Acesso exclusivo para atendimento clínico e prontuários.
         </p>
       </div>
