@@ -49,3 +49,15 @@ export interface ClinicDataSnapshot {
   sessions: Session[];
   clinicalRecords: ClinicalRecord[];
 }
+
+
+export interface ClinicalAuditEntry {
+  id: string;
+  clinicalNoteId: string;
+  ownerUserId: string;
+  actorUserId: string | null;
+  eventType: "UPDATE" | "DELETE";
+  oldRecord: Record<string, unknown>;
+  newRecord: Record<string, unknown> | null;
+  changedAt: string;
+}
