@@ -37,32 +37,16 @@ export function Sidebar({
     <div className="flex h-full flex-col justify-between bg-[#F2EFE9] px-4 py-6 border-r border-[#E5E0D8]">
       <div>
         <div className="px-3 pb-8">
-          <div className="flex items-center gap-2.5">
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              aria-hidden="true"
-              className="text-[#4E6E5D] shrink-0"
-            >
-              <path
-                d="M12 21C12 21 5 16.5 5 10.5C5 6.5 8 3 12 3C16 3 19 6.5 19 10.5C19 16.5 12 21 12 21Z"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M12 21V9M12 13L15.5 10.5M12 15.5L8.5 13"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-            </svg>
-            <span className="font-display text-[17px] font-medium tracking-tight text-[#2C302E] leading-snug">
-              Cícera Alves da Silva
-            </span>
+          <div className="flex min-h-11 items-center">
+            <img
+              src="https://ciceraalvespsicologa.com/wp-content/uploads/2026/09/logo-cicera-alves-silva.webp"
+              alt="Cícera Alves da Silva — Psicóloga"
+              width="492"
+              height="89"
+              loading="eager"
+              decoding="async"
+              className="h-auto w-full max-w-[218px] object-contain object-left"
+            />
           </div>
           <p className="mt-1.5 text-xs text-[#636965]">Consultório de Psicologia</p>
         </div>
@@ -118,32 +102,16 @@ export function Sidebar({
     <>
       {/* Mobile Header */}
       <div className="lg:hidden sticky top-0 z-30 flex items-center justify-between bg-[#F2EFE9] border-b border-[#E5E0D8] px-4 py-3">
-        <div className="flex items-center gap-2 min-w-0">
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            aria-hidden="true"
-            className="text-[#4E6E5D] shrink-0"
-          >
-            <path
-              d="M12 21C12 21 5 16.5 5 10.5C5 6.5 8 3 12 3C16 3 19 6.5 19 10.5C19 16.5 12 21 12 21Z"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M12 21V9M12 13L15.5 10.5M12 15.5L8.5 13"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
-          </svg>
-          <span className="font-display text-base font-medium text-[#2C302E] truncate">
-            Cícera Alves da Silva
-          </span>
+        <div className="flex min-w-0 items-center">
+          <img
+            src="https://ciceraalvespsicologa.com/wp-content/uploads/2026/09/logo-cicera-alves-silva.webp"
+            alt="Cícera Alves da Silva — Psicóloga"
+            width="492"
+            height="89"
+            loading="eager"
+            decoding="async"
+            className="h-auto w-[min(58vw,210px)] object-contain object-left"
+          />
         </div>
         <button
           type="button"
