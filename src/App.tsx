@@ -242,6 +242,7 @@ export default function App() {
                   onUpdateSession={handleUpdateSession}
                   onStartAttendance={handleStartAttendance}
                   onOpenPatient={handleOpenPatientChart}
+                  onNavigateToPatients={() => handleSelectTab("pacientes")}
                 />
               )}
 
