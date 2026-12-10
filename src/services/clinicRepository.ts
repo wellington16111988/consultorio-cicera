@@ -26,6 +26,7 @@ export interface ClinicRepository {
     id: string,
     input: Partial<NewClinicalRecordInput>
   ): Promise<ClinicalRecord>;
+  loadClinicalAuditLog(): Promise<import("../types/clinic").ClinicalAuditEntry[]>;
 }
 
 function asString(value: unknown, fallback = ""): string {
@@ -309,6 +310,29 @@ class SupabaseClinicRepository implements ClinicRepository {
     if (error) {
       throw new Error(error.message || "Não foi possível remover a sessão.");
     }
+  }
+
+  async loadClinicalAuditLog(): Promise<import("../types/clinic").ClinicalAuditEntry[]> {
+    const { data, error } = await supabase
+      .from("clinical_note_audit_log")
+      .select("id, clinical_note_id, owner_user_id, actor_user_id, event_type, old_record, new_record, changed_at")
+      .order("changed_at", { ascending: false })
+      .limit(200);
+
+    if (error) {
+      throw new Error(error.message || "Não foi possível carregar o histórico clínico.");
+    }
+
+    return (data ?? []).map((row) => ({
+      id: row.id,
+      clinicalNoteId: row.clinical_note_id,
+      ownerUserId: row.owner_user_id,
+      actorUserId: row.actor_user_id,
+      eventType: row.event_type as "UPDATE" | "DELETE",
+      oldRecord: (row.old_record ?? {}) as Record<string, unknown>,
+      newRecord: row.new_record as Record<string, unknown> | null,
+      changedAt: row.changed_at,
+    }));
   }
 
   async createClinicalRecord(input: NewClinicalRecordInput): Promise<ClinicalRecord> {
