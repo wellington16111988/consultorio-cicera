@@ -42,26 +42,26 @@ export function ClinicalAuditView({ entries, patients, onRefresh }: ClinicalAudi
     <section className="space-y-6">
       <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2 text-[#4E6E5D]">
+          <div className="flex items-center gap-2 text-[#5A7265]">
             <History className="w-5 h-5" aria-hidden="true" />
             <span className="text-xs font-semibold uppercase tracking-[0.16em]">Rastreabilidade</span>
           </div>
-          <h1 className="mt-2 text-2xl font-display text-[#2C302E]">Histórico clínico</h1>
-          <p className="mt-1 text-sm text-[#636965]">Registo de alterações e eliminações de prontuários.</p>
+          <h1 className="mt-2 text-2xl font-display text-[#26332D]">Histórico clínico</h1>
+          <p className="mt-1 text-sm text-[#68716B]">Registo de alterações e eliminações de prontuários.</p>
         </div>
-        <button type="button" onClick={onRefresh} className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#E5E0D8] bg-white px-3 py-2 text-sm text-[#575E5A] hover:bg-[#F2EFE9]">
+        <button type="button" onClick={onRefresh} className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#E2DED5] bg-white px-3 py-2 text-sm text-[#59635D] hover:bg-[#EFECE4]">
           <RefreshCw className="h-4 w-4" aria-hidden="true" /> Atualizar
         </button>
       </header>
 
-      <div className="rounded-xl border border-[#E5E0D8] bg-white p-4 text-xs leading-relaxed text-[#636965]">
+      <div className="rounded-xl border border-[#E2DED5] bg-white p-4 text-xs leading-relaxed text-[#68716B]">
         O histórico é apresentado apenas à conta autenticada autorizada pelo Supabase. Os registos são de auditoria e não substituem o prontuário atual.
       </div>
 
       {entries.length === 0 ? (
         <div className="rounded-xl border border-dashed border-[#D8D2C8] bg-white px-6 py-12 text-center">
           <FileText className="mx-auto h-8 w-8 text-[#8B948E]" aria-hidden="true" />
-          <p className="mt-3 text-sm font-medium text-[#2C302E]">Ainda não existem alterações registadas.</p>
+          <p className="mt-3 text-sm font-medium text-[#26332D]">Ainda não existem alterações registadas.</p>
           <p className="mt-1 text-xs text-[#737B76]">As próximas edições ou eliminações de prontuários aparecerão aqui.</p>
         </div>
       ) : (
@@ -72,15 +72,15 @@ export function ClinicalAuditView({ entries, patients, onRefresh }: ClinicalAudi
             const fields = changedFields(entry);
             const isDelete = entry.eventType === "DELETE";
             return (
-              <article key={entry.id} className="rounded-xl border border-[#E5E0D8] bg-white p-4 sm:p-5">
+              <article key={entry.id} className="rounded-xl border border-[#E2DED5] bg-white p-4 sm:p-5">
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
                   <div className="flex items-start gap-3">
-                    <div className={`mt-0.5 rounded-lg p-2 ${isDelete ? "bg-[#F9ECEC] text-[#9E4747]" : "bg-[#EAF0EB] text-[#4E6E5D]"}`}>
+                    <div className={`mt-0.5 rounded-lg p-2 ${isDelete ? "bg-[#F9ECEC] text-[#9E4747]" : "bg-[#EAF0EB] text-[#5A7265]"}`}>
                       {isDelete ? <Trash2 className="h-4 w-4" /> : <FileText className="h-4 w-4" />}
                     </div>
                     <div>
-                      <p className="text-sm font-semibold text-[#2C302E]">{isDelete ? "Prontuário eliminado" : "Prontuário alterado"}</p>
-                      <p className="mt-0.5 text-xs text-[#636965]">{patientName}</p>
+                      <p className="text-sm font-semibold text-[#26332D]">{isDelete ? "Prontuário eliminado" : "Prontuário alterado"}</p>
+                      <p className="mt-0.5 text-xs text-[#68716B]">{patientName}</p>
                     </div>
                   </div>
                   <time className="text-xs text-[#737B76]" dateTime={entry.changedAt}>
@@ -88,13 +88,13 @@ export function ClinicalAuditView({ entries, patients, onRefresh }: ClinicalAudi
                   </time>
                 </div>
 
-                <div className="mt-4 flex flex-wrap gap-2 text-[11px] text-[#636965]">
-                  <span className="rounded-full bg-[#F2EFE9] px-2.5 py-1">{entry.eventType}</span>
-                  <span className="rounded-full bg-[#F2EFE9] px-2.5 py-1">{fields.length} campo(s) alterado(s)</span>
+                <div className="mt-4 flex flex-wrap gap-2 text-[11px] text-[#68716B]">
+                  <span className="rounded-full bg-[#EFECE4] px-2.5 py-1">{entry.eventType}</span>
+                  <span className="rounded-full bg-[#EFECE4] px-2.5 py-1">{fields.length} campo(s) alterado(s)</span>
                 </div>
 
                 <details className="mt-4 border-t border-[#EEEAE4] pt-3">
-                  <summary className="cursor-pointer text-xs font-semibold text-[#4E6E5D]">Ver detalhes da alteração</summary>
+                  <summary className="cursor-pointer text-xs font-semibold text-[#5A7265]">Ver detalhes da alteração</summary>
                   <div className="mt-3 space-y-4">
                     {(fields.length ? fields : Object.keys(entry.oldRecord)).map((field) => (
                       <div key={field} className="space-y-2">
