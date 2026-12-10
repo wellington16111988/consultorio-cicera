@@ -569,9 +569,9 @@ export function AttendanceAIView({
 
   return (
     <div className="space-y-8">
-      <header className="pb-6 border-b border-[#E5E0D8]">
-        <p className="text-sm text-[#636965]">Registro clínico assistido por inteligência artificial</p>
-        <h1 className="mt-1 font-display text-2xl sm:text-3xl font-medium tracking-tight text-[#2C302E]">
+      <header className="pb-6 border-b border-[#E2DED5]">
+        <p className="text-sm text-[#68716B]">Registro clínico assistido por inteligência artificial</p>
+        <h1 className="mt-1 font-display text-2xl sm:text-3xl font-medium tracking-tight text-[#26332D]">
           Atendimento &amp; IA (Prontuário)
         </h1>
       </header>
@@ -598,9 +598,9 @@ export function AttendanceAIView({
       )}
 
       {/* Passo 1: Selecionar Paciente e Sessão */}
-      <section className="bg-white border border-[#E5E0D8] rounded-xl p-6 space-y-4">
+      <section className="bg-white border border-[#E2DED5] rounded-xl p-6 space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-lg font-medium text-[#2C302E]">
+          <h2 className="font-display text-lg font-medium text-[#26332D]">
             1. Paciente e Sessão
           </h2>
         </div>
@@ -609,7 +609,7 @@ export function AttendanceAIView({
           <div>
             <label
               htmlFor="attendance-patient"
-              className="block text-xs font-medium text-[#575E5A] mb-1.5"
+              className="block text-xs font-medium text-[#59635D] mb-1.5"
             >
               Paciente
             </label>
@@ -621,7 +621,7 @@ export function AttendanceAIView({
                 setSelectedSessionId("");
                 setSaveSuccessPatientId(null);
               }}
-              className="w-full px-3 py-2.5 rounded-lg border border-[#DCD6CC] bg-white text-sm text-[#2C302E] focus:outline-none focus:border-[#4E6E5D]"
+              className="w-full px-3 py-2.5 rounded-lg border border-[#D8D2C8] bg-white text-sm text-[#26332D] focus:outline-none focus:border-[#5A7265]"
             >
               {patients.length === 0 ? (
                 <option value="">Nenhum paciente cadastrado</option>
@@ -639,14 +639,14 @@ export function AttendanceAIView({
             <div className="flex items-center justify-between mb-1.5">
               <label
                 htmlFor="attendance-session"
-                className="block text-xs font-medium text-[#575E5A]"
+                className="block text-xs font-medium text-[#59635D]"
               >
                 Sessão vinculada
               </label>
               <button
                 type="button"
                 onClick={() => setIsCreatingAdHoc((v) => !v)}
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#4E6E5D] hover:text-[#3D584A] cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#5A7265] hover:text-[#1F3A32] cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Criar sessão avulsa na hora</span>
@@ -658,7 +658,7 @@ export function AttendanceAIView({
                 id="attendance-session"
                 value={selectedSessionId}
                 onChange={(e) => setSelectedSessionId(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-lg border border-[#DCD6CC] bg-white text-sm text-[#2C302E] focus:outline-none focus:border-[#4E6E5D]"
+                className="w-full px-3 py-2.5 rounded-lg border border-[#D8D2C8] bg-white text-sm text-[#26332D] focus:outline-none focus:border-[#5A7265]"
               >
                 <option value="">Sem vínculo com sessão específica</option>
                 {patientSessions.map((s) => (
@@ -677,19 +677,19 @@ export function AttendanceAIView({
                   onChange={(e) => setAdHocValue(e.target.value)}
                   aria-label="Valor da sessão avulsa em reais"
                   placeholder="Valor (R$)"
-                  className="w-32 px-3 py-2 rounded-lg border border-[#DCD6CC] bg-white text-sm text-[#2C302E] tabular-nums focus:outline-none focus:border-[#4E6E5D]"
+                  className="w-32 px-3 py-2 rounded-lg border border-[#D8D2C8] bg-white text-sm text-[#26332D] tabular-nums focus:outline-none focus:border-[#5A7265]"
                 />
                 <button
                   type="button"
                   onClick={handleCreateAdHocSession}
-                  className="px-3.5 py-2 rounded-lg bg-[#4E6E5D] text-white text-xs font-medium hover:bg-[#3D584A] transition-colors whitespace-nowrap cursor-pointer"
+                  className="px-3.5 py-2 rounded-lg bg-[#5A7265] text-white text-xs font-medium hover:bg-[#1F3A32] transition-colors whitespace-nowrap cursor-pointer"
                 >
                   Confirmar sessão agora
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsCreatingAdHoc(false)}
-                  className="px-3 py-2 rounded-lg border border-[#E5E0D8] text-xs font-medium text-[#575E5A] hover:bg-[#F2EFE9] cursor-pointer"
+                  className="px-3 py-2 rounded-lg border border-[#E2DED5] text-xs font-medium text-[#59635D] hover:bg-[#EFECE4] cursor-pointer"
                 >
                   Cancelar
                 </button>
@@ -700,24 +700,24 @@ export function AttendanceAIView({
       </section>
 
       {/* Passo 2: Gravação ou Upload de Áudio */}
-      <section className="bg-white border border-[#E5E0D8] rounded-xl p-6 space-y-5">
+      <section className="bg-white border border-[#E2DED5] rounded-xl p-6 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h2 className="font-display text-lg font-medium text-[#2C302E]">
+            <h2 className="font-display text-lg font-medium text-[#26332D]">
               2. Captura ou Envio de Áudio
             </h2>
-            <p className="mt-0.5 text-xs text-[#636965]">
+            <p className="mt-0.5 text-xs text-[#68716B]">
               Grave o atendimento ou um resumo falado após a sessão, ou envie um arquivo de áudio.
             </p>
           </div>
-          <span className="text-xs text-[#636965]">
+          <span className="text-xs text-[#68716B]">
             Formatos aceitos: .mp3, .wav, .m4a, .webm
           </span>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Gravador de Microfone */}
-          <div className="p-5 rounded-xl bg-[#FAF8F5] border border-[#E5E0D8] flex flex-col justify-between gap-4">
+          <div className="p-5 rounded-xl bg-[#F9F7F3] border border-[#E2DED5] flex flex-col justify-between gap-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 {recordingState === "recording" ? (
@@ -726,9 +726,9 @@ export function AttendanceAIView({
                     aria-label="Gravando áudio"
                   />
                 ) : (
-                  <Mic className="w-4 h-4 text-[#4E6E5D]" aria-hidden="true" />
+                  <Mic className="w-4 h-4 text-[#5A7265]" aria-hidden="true" />
                 )}
-                <span className="text-sm font-medium text-[#2C302E]">
+                <span className="text-sm font-medium text-[#26332D]">
                   {recordingState === "recording"
                     ? "Gravando microfone..."
                     : recordingState === "paused"
@@ -736,15 +736,15 @@ export function AttendanceAIView({
                     : "Gravador do navegador"}
                 </span>
               </div>
-              <span className="font-mono text-base font-medium text-[#2C302E] tabular-nums">
+              <span className="font-mono text-base font-medium text-[#26332D] tabular-nums">
                 {formatTimer(elapsedSeconds)}
               </span>
             </div>
 
             {/* Medidor simples de nível de áudio */}
-            <div className="h-2 w-full rounded-full bg-[#E5E0D8] overflow-hidden" aria-hidden="true">
+            <div className="h-2 w-full rounded-full bg-[#E2DED5] overflow-hidden" aria-hidden="true">
               <div
-                className="h-full bg-[#4E6E5D] transition-all duration-100"
+                className="h-full bg-[#5A7265] transition-all duration-100"
                 style={{ width: `${recordingState === "recording" ? Math.max(6, audioLevel) : 0}%` }}
               />
             </div>
@@ -755,7 +755,7 @@ export function AttendanceAIView({
                   type="button"
                   onClick={handleStartRecording}
                   disabled={isProcessingAI}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#4E6E5D] text-white text-sm font-medium hover:bg-[#3D584A] disabled:opacity-50 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#5A7265] text-white text-sm font-medium hover:bg-[#1F3A32] disabled:opacity-50 transition-colors cursor-pointer"
                 >
                   <Mic className="w-4 h-4" aria-hidden="true" />
                   <span>Iniciar Gravação</span>
@@ -765,11 +765,11 @@ export function AttendanceAIView({
                   <button
                     type="button"
                     onClick={handlePauseOrResume}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-[#DCD6CC] bg-white text-[#2C302E] text-sm font-medium hover:bg-[#F2EFE9] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-[#D8D2C8] bg-white text-[#26332D] text-sm font-medium hover:bg-[#EFECE4] transition-colors cursor-pointer"
                   >
                     {recordingState === "paused" ? (
                       <>
-                        <Play className="w-4 h-4 text-[#4E6E5D]" aria-hidden="true" />
+                        <Play className="w-4 h-4 text-[#5A7265]" aria-hidden="true" />
                         <span>Retomar</span>
                       </>
                     ) : (
@@ -783,7 +783,7 @@ export function AttendanceAIView({
                   <button
                     type="button"
                     onClick={handleFinishRecording}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#2C302E] text-white text-sm font-medium hover:bg-[#1E2120] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#26332D] text-white text-sm font-medium hover:bg-[#1E2120] transition-colors cursor-pointer"
                   >
                     <Square className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
                     <span>Finalizar</span>
@@ -794,14 +794,14 @@ export function AttendanceAIView({
           </div>
 
           {/* Upload de Arquivo */}
-          <div className="p-5 rounded-xl bg-[#FAF8F5] border border-[#E5E0D8] flex flex-col justify-between gap-4">
+          <div className="p-5 rounded-xl bg-[#F9F7F3] border border-[#E2DED5] flex flex-col justify-between gap-4">
             <div className="flex items-start gap-3">
-              <FileAudio className="w-5 h-5 text-[#4E6E5D] shrink-0 mt-0.5" aria-hidden="true" />
+              <FileAudio className="w-5 h-5 text-[#5A7265] shrink-0 mt-0.5" aria-hidden="true" />
               <div>
-                <p className="text-sm font-medium text-[#2C302E]">
+                <p className="text-sm font-medium text-[#26332D]">
                   Enviar arquivo de áudio gravado
                 </p>
-                <p className="mt-0.5 text-xs text-[#636965]">
+                <p className="mt-0.5 text-xs text-[#68716B]">
                   Selecione um arquivo .mp3, .wav, .m4a ou .webm do seu dispositivo para gerar a
                   evolução e transcrição automaticamente.
                 </p>
@@ -820,7 +820,7 @@ export function AttendanceAIView({
               />
               <label
                 htmlFor="audio-file-upload"
-                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-[#D4DDD7] bg-white text-[#3D584A] text-sm font-medium hover:bg-[#EDF2EE] transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-[#D4DDD7] bg-white text-[#1F3A32] text-sm font-medium hover:bg-[#EDF2EE] transition-colors cursor-pointer ${
                   recordingState !== "idle" || isProcessingAI
                     ? "opacity-50 pointer-events-none"
                     : ""
@@ -848,7 +848,7 @@ export function AttendanceAIView({
         {audioPreviewUrl && (
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
             <div className="flex items-center gap-3 min-w-0">
-              <span className="text-xs font-medium text-[#575E5A] truncate">
+              <span className="text-xs font-medium text-[#59635D] truncate">
                 Áudio temporário: {audioFileName ?? "Gravação pronta"}
               </span>
             </div>
@@ -857,7 +857,7 @@ export function AttendanceAIView({
         )}
 
         {isProcessingAI && (
-          <div className="flex items-center gap-3 p-4 rounded-lg bg-[#EDF2EE] border border-[#D4DDD7] text-[#3D584A]">
+          <div className="flex items-center gap-3 p-4 rounded-lg bg-[#EDF2EE] border border-[#D4DDD7] text-[#1F3A32]">
             <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />
             <span className="text-sm font-medium">
               Processando áudio com Gemini 2.5 Flash para gerar evolução clínica e transcrição...
@@ -878,14 +878,14 @@ export function AttendanceAIView({
       {/* Passo 3: Revisão, Edição e Salvamento no Prontuário */}
       <form
         onSubmit={handleSaveToPatientChart}
-        className="bg-white border border-[#E5E0D8] rounded-xl p-6 space-y-6"
+        className="bg-white border border-[#E2DED5] rounded-xl p-6 space-y-6"
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-[#E5E0D8]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-[#E2DED5]">
           <div>
-            <h2 className="font-display text-lg font-medium text-[#2C302E]">
+            <h2 className="font-display text-lg font-medium text-[#26332D]">
               3. Revisão Clínica e Prontuário
             </h2>
-            <p className="mt-0.5 text-xs text-[#636965]">
+            <p className="mt-0.5 text-xs text-[#68716B]">
               Revise e edite livremente os textos gerados antes de salvar. O áudio é descartado da
               memória após o salvamento.
             </p>
@@ -896,7 +896,7 @@ export function AttendanceAIView({
           <div>
             <label
               htmlFor="structured-evolution"
-              className="block text-xs font-semibold text-[#4E6E5D] mb-2"
+              className="block text-xs font-semibold text-[#5A7265] mb-2"
             >
               Evolução Clínica Estruturada
             </label>
@@ -906,14 +906,14 @@ export function AttendanceAIView({
               value={structuredEvolution}
               onChange={(e) => setStructuredEvolution(e.target.value)}
               placeholder={`1. Queixas e Temas Centrais\n...\n\n2. Estado Emocional Observado\n...\n\n3. Intervenções Realizadas\n...\n\n4. Encaminhamentos / Tarefas\n...`}
-              className="w-full px-3.5 py-3 rounded-lg border border-[#DCD6CC] bg-[#FAF8F5]/60 text-sm text-[#2C302E] leading-relaxed focus:outline-none focus:border-[#4E6E5D] focus:bg-white"
+              className="w-full px-3.5 py-3 rounded-lg border border-[#D8D2C8] bg-[#F9F7F3]/60 text-sm text-[#26332D] leading-relaxed focus:outline-none focus:border-[#5A7265] focus:bg-white"
             />
           </div>
 
           <div>
             <label
               htmlFor="clean-transcript"
-              className="block text-xs font-semibold text-[#575E5A] mb-2"
+              className="block text-xs font-semibold text-[#59635D] mb-2"
             >
               Transcrição Limpa
             </label>
@@ -923,7 +923,7 @@ export function AttendanceAIView({
               value={cleanTranscript}
               onChange={(e) => setCleanTranscript(e.target.value)}
               placeholder="O diálogo ou relato organizado aparecerá aqui após o processamento do áudio..."
-              className="w-full px-3.5 py-3 rounded-lg border border-[#DCD6CC] bg-[#FAF8F5]/60 text-sm text-[#2C302E] leading-relaxed focus:outline-none focus:border-[#4E6E5D] focus:bg-white"
+              className="w-full px-3.5 py-3 rounded-lg border border-[#D8D2C8] bg-[#F9F7F3]/60 text-sm text-[#26332D] leading-relaxed focus:outline-none focus:border-[#5A7265] focus:bg-white"
             />
           </div>
         </div>
@@ -931,7 +931,7 @@ export function AttendanceAIView({
         <div>
           <label
             htmlFor="private-notes"
-            className="block text-xs font-semibold text-[#575E5A] mb-2"
+            className="block text-xs font-semibold text-[#59635D] mb-2"
           >
             Anotações Privadas da Psicóloga (opcional)
           </label>
@@ -941,18 +941,18 @@ export function AttendanceAIView({
             value={privateNotes}
             onChange={(e) => setPrivateNotes(e.target.value)}
             placeholder="Hipóteses clínicas, lembretes para a próxima sessão ou observações pessoais..."
-            className="w-full px-3.5 py-2.5 rounded-lg border border-[#DCD6CC] bg-white text-sm text-[#2C302E] leading-relaxed focus:outline-none focus:border-[#4E6E5D]"
+            className="w-full px-3.5 py-2.5 rounded-lg border border-[#D8D2C8] bg-white text-sm text-[#26332D] leading-relaxed focus:outline-none focus:border-[#5A7265]"
           />
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-[#E5E0D8]">
-          <p className="text-xs text-[#636965]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-[#E2DED5]">
+          <p className="text-xs text-[#68716B]">
             Ao salvar, o arquivo de áudio temporário será removido da memória do navegador.
           </p>
           <button
             type="submit"
             disabled={isSaving || isProcessingAI || !selectedPatientId}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#4E6E5D] text-white text-sm font-medium hover:bg-[#3D584A] disabled:opacity-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#5A7265] text-white text-sm font-medium hover:bg-[#1F3A32] disabled:opacity-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Save className="w-4 h-4" aria-hidden="true" />
             <span>{isSaving ? "Salvando..." : "Salvar no Prontuário do Paciente"}</span>
