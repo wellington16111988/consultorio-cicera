@@ -1,5 +1,5 @@
 import { supabase } from "../lib/supabase";
-import type { Tables } from "../types/database";
+import type { Tables, TablesUpdate } from "../types/database";
 import {
   ClinicDataSnapshot,
   ClinicalRecord,
@@ -216,7 +216,7 @@ class SupabaseClinicRepository implements ClinicRepository {
   }
 
   async updatePatient(id: string, input: UpdatePatientInput): Promise<Patient> {
-    const payload: Record<string, unknown> = {};
+    const payload: TablesUpdate<"patients"> = {};
     if (input.fullName !== undefined) payload.full_name = input.fullName;
     if (input.phone !== undefined) payload.phone = input.phone;
     if (input.email !== undefined) payload.email = input.email;
@@ -268,7 +268,7 @@ class SupabaseClinicRepository implements ClinicRepository {
   }
 
   async updateSession(id: string, input: UpdateSessionInput): Promise<Session> {
-    const payload: Record<string, unknown> = {};
+    const payload: TablesUpdate<"sessions"> = {};
     if (input.patientId !== undefined) payload.patient_id = input.patientId;
     if (input.date !== undefined || input.time !== undefined) {
       payload.session_date = combineLocalDateAndTimeToISO(
@@ -336,7 +336,7 @@ class SupabaseClinicRepository implements ClinicRepository {
     id: string,
     input: Partial<NewClinicalRecordInput>
   ): Promise<ClinicalRecord> {
-    const payload: Record<string, unknown> = {};
+    const payload: TablesUpdate<"clinical_notes"> = {};
     if (input.patientId !== undefined) payload.patient_id = input.patientId;
     if (input.sessionId !== undefined) payload.session_id = input.sessionId || null;
     if (input.cleanTranscript !== undefined) {
