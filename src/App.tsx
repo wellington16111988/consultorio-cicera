@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import type { Session as AuthSession } from "@supabase/supabase-js";
 import { AppTab, Sidebar } from "./components/Sidebar";
 import { LoginView } from "./components/LoginView";
-import { DashboardAgendaView } from "./components/DashboardAgendaView";
+import { AgendaView } from "./components/AgendaView";
+import { DashboardOverviewView } from "./components/DashboardOverviewView";
 import { PatientsView } from "./components/PatientsView";
 import { AttendanceAIView } from "./components/AttendanceAIView";
 import { FinanceView } from "./components/FinanceView";
@@ -25,7 +26,7 @@ export default function App() {
   const [authSession, setAuthSession] = useState<AuthSession | null>(null);
   const [authChecking, setAuthChecking] = useState(true);
 
-  const [activeTab, setActiveTab] = useState<AppTab>("agenda");
+  const [activeTab, setActiveTab] = useState<AppTab>("dashboard");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [patients, setPatients] = useState<Patient[]>([]);
@@ -112,7 +113,7 @@ export default function App() {
     setSelectedPatientId(null);
     setAttendancePatientId(null);
     setAttendanceSessionId(null);
-    setActiveTab("agenda");
+    setActiveTab("dashboard");
   };
 
   const handleCreatePatient = async (input: NewPatientInput): Promise<Patient> => {
@@ -232,8 +233,16 @@ export default function App() {
             </div>
           ) : (
             <>
+              {activeTab === "dashboard" && (
+                <DashboardOverviewView
+                  patients={patients}
+                  sessions={sessions}
+                  onNavigate={handleSelectTab}
+                />
+              )}
+
               {activeTab === "agenda" && (
-                <DashboardAgendaView
+                <AgendaView
                   patients={patients}
                   sessions={sessions}
                   onCreateSession={async (input) => {
