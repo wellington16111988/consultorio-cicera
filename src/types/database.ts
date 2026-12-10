@@ -75,7 +75,6 @@ export type Database = {
           status?: string | null;
           created_at?: string;
           updated_at?: string;
-          updated_at?: string;
         };
         Update: {
           id?: string;
@@ -87,6 +86,7 @@ export type Database = {
           anamnesis?: string | null;
           status?: string | null;
           created_at?: string;
+          updated_at?: string;
         };
         Relationships: Relationship[];
       };
@@ -112,7 +112,6 @@ export type Database = {
           payment_status?: string | null;
           created_at?: string;
           updated_at?: string;
-          updated_at?: string;
         };
         Update: {
           id?: string;
@@ -123,6 +122,7 @@ export type Database = {
           price?: number | null;
           payment_status?: string | null;
           created_at?: string;
+          updated_at?: string;
         };
         Relationships: Relationship[];
       };
@@ -148,7 +148,6 @@ export type Database = {
           private_notes?: string | null;
           created_at?: string;
           updated_at?: string;
-          updated_at?: string;
         };
         Update: {
           id?: string;
@@ -159,6 +158,7 @@ export type Database = {
           structured_summary?: string;
           private_notes?: string | null;
           created_at?: string;
+          updated_at?: string;
         };
         Relationships: Relationship[];
       };
