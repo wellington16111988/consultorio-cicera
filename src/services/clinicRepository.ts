@@ -281,6 +281,9 @@ class SupabaseClinicRepository implements ClinicRepository {
     if (input.paymentStatus !== undefined) {
       payload.payment_status = input.paymentStatus;
     }
+    if (Object.keys(payload).length === 0) {
+      throw new Error("Nenhuma alteração foi informada para a sessão.");
+    }
 
     const { data, error } = await supabase
       .from("sessions")
@@ -347,6 +350,9 @@ class SupabaseClinicRepository implements ClinicRepository {
     }
     if (input.privateNotes !== undefined) {
       payload.private_notes = input.privateNotes;
+    }
+    if (Object.keys(payload).length === 0) {
+      throw new Error("Nenhuma alteração foi informada para a evolução clínica.");
     }
 
     const { data, error } = await supabase
