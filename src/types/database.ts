@@ -18,6 +18,39 @@ export type Database = {
   __InternalSupabase: { PostgrestVersion: "17.1" };
   public: {
     Tables: {
+      clinical_note_audit_log: {
+        Row: {
+          id: string;
+          clinical_note_id: string;
+          owner_user_id: string;
+          actor_user_id: string | null;
+          event_type: string;
+          old_record: Json;
+          new_record: Json | null;
+          changed_at: string;
+        };
+        Insert: {
+          id?: string;
+          clinical_note_id: string;
+          owner_user_id: string;
+          actor_user_id?: string | null;
+          event_type: string;
+          old_record: Json;
+          new_record?: Json | null;
+          changed_at?: string;
+        };
+        Update: {
+          id?: string;
+          clinical_note_id?: string;
+          owner_user_id?: string;
+          actor_user_id?: string | null;
+          event_type?: string;
+          old_record?: Json;
+          new_record?: Json | null;
+          changed_at?: string;
+        };
+        Relationships: Relationship[];
+      };
       patients: {
         Row: {
           id: string;
@@ -29,6 +62,7 @@ export type Database = {
           anamnesis: string | null;
           status: string | null;
           created_at: string;
+          updated_at: string;
         };
         Insert: {
           id?: string;
@@ -40,6 +74,8 @@ export type Database = {
           anamnesis?: string | null;
           status?: string | null;
           created_at?: string;
+          updated_at?: string;
+          updated_at?: string;
         };
         Update: {
           id?: string;
@@ -64,6 +100,7 @@ export type Database = {
           price: number | null;
           payment_status: string | null;
           created_at: string;
+          updated_at: string;
         };
         Insert: {
           id?: string;
@@ -74,6 +111,8 @@ export type Database = {
           price?: number | null;
           payment_status?: string | null;
           created_at?: string;
+          updated_at?: string;
+          updated_at?: string;
         };
         Update: {
           id?: string;
@@ -97,6 +136,7 @@ export type Database = {
           structured_summary: string;
           private_notes: string | null;
           created_at: string;
+          updated_at: string;
         };
         Insert: {
           id?: string;
@@ -107,6 +147,8 @@ export type Database = {
           structured_summary: string;
           private_notes?: string | null;
           created_at?: string;
+          updated_at?: string;
+          updated_at?: string;
         };
         Update: {
           id?: string;
