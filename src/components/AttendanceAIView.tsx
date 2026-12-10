@@ -42,19 +42,6 @@ function formatTimer(seconds: number): string {
   return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
 
-function blobToBase64(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      const result = typeof reader.result === "string" ? reader.result : "";
-      const base64 = result.includes(",") ? result.split(",")[1] : result;
-      resolve(base64);
-    };
-    reader.onerror = () => reject(new Error("Falha ao ler os dados de áudio."));
-    reader.readAsDataURL(blob);
-  });
-}
-
 function inferAudioMimeType(file: File): string | null {
   const allowedMimeTypes = ["audio/mpeg", "audio/mp3", "audio/wav", "audio/mp4", "audio/webm", "audio/ogg"];
   const suppliedMime = file.type.toLowerCase().split(";")[0];
@@ -267,13 +254,39 @@ export function AttendanceAIView({
     processingAbortControllerRef.current = controller;
 
     try {
-      const base64 = await blobToBase64(blob);
       const {
         data: { session: authSession },
       } = await supabase.auth.getSession();
 
-      if (!authSession?.access_token) {
+      if (!authSession?.access_token || !authSession.user?.id) {
         throw new Error("Sessão expirada. Faça login novamente para processar o áudio.");
+      }
+
+      const normalizedMimeType = mimeType.split(";")[0].trim().toLowerCase();
+      const extensionByMime: Record<string, string> = {
+        "audio/webm": "webm",
+        "audio/mpeg": "mp3",
+        "audio/mp3": "mp3",
+        "audio/wav": "wav",
+        "audio/mp4": "m4a",
+        "audio/ogg": "ogg",
+      };
+      const extension = extensionByMime[normalizedMimeType];
+      if (!extension) {
+        throw new Error("Formato de áudio não suportado.");
+      }
+
+      const storagePath = `${authSession.user.id}/${crypto.randomUUID()}.${extension}`;
+      const { error: uploadError } = await supabase.storage
+        .from("clinical-audio")
+        .upload(storagePath, blob, {
+          contentType: normalizedMimeType,
+          cacheControl: "60",
+          upsert: false,
+        });
+
+      if (uploadError) {
+        throw new Error(`Não foi possível enviar o áudio para processamento: ${uploadError.message}`);
       }
 
       const response = await fetch("/api/clinical/process-audio", {
@@ -283,8 +296,8 @@ export function AttendanceAIView({
           Authorization: `Bearer ${authSession.access_token}`,
         },
         body: JSON.stringify({
-          audioBase64: base64,
-          mimeType,
+          storagePath,
+          mimeType: normalizedMimeType,
         }),
         signal: controller.signal,
       });
