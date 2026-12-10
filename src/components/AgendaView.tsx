@@ -179,10 +179,10 @@ export function AgendaView({
   return (
     <div className="space-y-8">
       {/* Header */}
-      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#E5E0D8]">
+      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#E2DED5]">
         <div>
-          <p className="text-sm text-[#636965]">{formatMonthLabelBR(currentMonthKey)}</p>
-          <h1 className="mt-1 font-display text-2xl sm:text-3xl font-medium tracking-tight text-[#2C302E] text-balance">
+          <p className="text-sm text-[#68716B]">{formatMonthLabelBR(currentMonthKey)}</p>
+          <h1 className="mt-1 font-display text-2xl sm:text-3xl font-medium tracking-tight text-[#26332D] text-balance">
             Agenda
           </h1>
         </div>
@@ -190,7 +190,7 @@ export function AgendaView({
           type="button"
           onClick={openNewModal}
           aria-haspopup="dialog"
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#4E6E5D] text-white text-sm font-medium hover:bg-[#3D584A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#5A7265] text-white text-sm font-medium hover:bg-[#1F3A32] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
           <span>Agendar Sessão</span>
@@ -199,48 +199,48 @@ export function AgendaView({
 
       {/* Monthly Summary Metrics */}
       <section aria-label="Resumo do mês" className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white border border-[#E5E0D8] rounded-xl p-5">
-          <p className="text-xs font-medium text-[#636965]">Sessões realizadas no mês</p>
-          <p className="mt-2 font-display text-3xl font-medium text-[#2C302E] tabular-nums">
+        <div className="bg-white border border-[#E2DED5] rounded-xl p-5">
+          <p className="text-xs font-medium text-[#68716B]">Sessões realizadas no mês</p>
+          <p className="mt-2 font-display text-3xl font-medium text-[#26332D] tabular-nums">
             {summary.completedCount}
           </p>
-          <p className="mt-1 text-xs text-[#636965]">
+          <p className="mt-1 text-xs text-[#68716B]">
             {currentMonthSessions.filter((s) => s.status === "Agendada").length} agendadas neste mês
           </p>
         </div>
 
-        <div className="bg-white border border-[#E5E0D8] rounded-xl p-5">
-          <p className="text-xs font-medium text-[#636965]">Total recebido no mês</p>
+        <div className="bg-white border border-[#E2DED5] rounded-xl p-5">
+          <p className="text-xs font-medium text-[#68716B]">Total recebido no mês</p>
           <p className="mt-2 font-display text-3xl font-medium text-[#2E664A] tabular-nums">
             {formatCurrencyBRL(summary.totalReceived)}
           </p>
-          <p className="mt-1 text-xs text-[#636965]">Pagamentos confirmados</p>
+          <p className="mt-1 text-xs text-[#68716B]">Pagamentos confirmados</p>
         </div>
 
-        <div className="bg-white border border-[#E5E0D8] rounded-xl p-5">
-          <p className="text-xs font-medium text-[#636965]">Total a receber no mês</p>
+        <div className="bg-white border border-[#E2DED5] rounded-xl p-5">
+          <p className="text-xs font-medium text-[#68716B]">Total a receber no mês</p>
           <p className="mt-2 font-display text-3xl font-medium text-[#9A6324] tabular-nums">
             {formatCurrencyBRL(summary.totalPending)}
           </p>
-          <p className="mt-1 text-xs text-[#636965]">Sessões realizadas ou agendadas pendentes</p>
+          <p className="mt-1 text-xs text-[#68716B]">Sessões realizadas ou agendadas pendentes</p>
         </div>
       </section>
 
       {/* Sessions List */}
-      <section className="bg-white border border-[#E5E0D8] rounded-xl overflow-hidden">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-6 py-4 border-b border-[#E5E0D8]">
-          <h2 className="font-display text-lg font-medium text-[#2C302E]">
+      <section className="bg-white border border-[#E2DED5] rounded-xl overflow-hidden">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-6 py-4 border-b border-[#E2DED5]">
+          <h2 className="font-display text-lg font-medium text-[#26332D]">
             {agendaFilter === "proximas" ? "Próximas sessões" : "Sessões do mês"}
           </h2>
 
-          <div className="inline-flex items-center gap-1 p-1 bg-[#F2EFE9] rounded-lg self-start sm:self-auto">
+          <div className="inline-flex items-center gap-1 p-1 bg-[#EFECE4] rounded-lg self-start sm:self-auto">
             <button
               type="button"
               onClick={() => setAgendaFilter("proximas")}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                 agendaFilter === "proximas"
-                  ? "bg-white text-[#2C302E] shadow-xs"
-                  : "text-[#636965] hover:text-[#2C302E]"
+                  ? "bg-white text-[#26332D] shadow-xs"
+                  : "text-[#68716B] hover:text-[#26332D]"
               }`}
             >
               Próximas agendadas
@@ -250,8 +250,8 @@ export function AgendaView({
               onClick={() => setAgendaFilter("mes")}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                 agendaFilter === "mes"
-                  ? "bg-white text-[#2C302E] shadow-xs"
-                  : "text-[#636965] hover:text-[#2C302E]"
+                  ? "bg-white text-[#26332D] shadow-xs"
+                  : "text-[#68716B] hover:text-[#26332D]"
               }`}
             >
               Todas do mês
@@ -265,17 +265,17 @@ export function AgendaView({
               className="w-8 h-8 text-[#9BA19D] mx-auto mb-3"
               aria-hidden="true"
             />
-            <p className="text-sm font-medium text-[#2C302E]">
+            <p className="text-sm font-medium text-[#26332D]">
               {agendaFilter === "proximas"
                 ? "Nenhuma sessão agendada para os próximos dias."
                 : "Nenhuma sessão registrada neste mês."}
             </p>
-            <p className="mt-1 text-xs text-[#636965]">
+            <p className="mt-1 text-xs text-[#68716B]">
               Clique em &ldquo;Agendar Sessão&rdquo; para adicionar um novo horário à agenda.
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-[#E5E0D8]">
+          <div className="divide-y divide-[#E2DED5]">
             {displayedSessions.map((session) => {
               const patient = patientMap.get(session.patientId);
               const isToday = session.date === todayStr;
@@ -283,14 +283,14 @@ export function AgendaView({
               return (
                 <div
                   key={session.id}
-                  className="flex flex-col md:flex-row md:items-center justify-between gap-4 px-6 py-4 hover:bg-[#FAF8F5] transition-colors"
+                  className="flex flex-col md:flex-row md:items-center justify-between gap-4 px-6 py-4 hover:bg-[#F9F7F3] transition-colors"
                 >
                   <div className="flex items-start sm:items-center gap-4 min-w-0">
                     <div className="w-24 shrink-0">
-                      <p className="text-sm font-medium text-[#2C302E] tabular-nums">
+                      <p className="text-sm font-medium text-[#26332D] tabular-nums">
                         {formatDateBR(session.date)}
                       </p>
-                      <p className="text-xs text-[#636965] tabular-nums">
+                      <p className="text-xs text-[#68716B] tabular-nums">
                         {formatWeekdayBR(session.date)} · {session.time}
                         {isToday ? " · Hoje" : ""}
                       </p>
@@ -300,11 +300,11 @@ export function AgendaView({
                       <button
                         type="button"
                         onClick={() => patient && onOpenPatient(patient.id)}
-                        className="text-sm font-semibold text-[#2C302E] hover:text-[#4E6E5D] transition-colors text-left truncate block max-w-full cursor-pointer"
+                        className="text-sm font-semibold text-[#26332D] hover:text-[#5A7265] transition-colors text-left truncate block max-w-full cursor-pointer"
                       >
                         {patient?.fullName ?? "Paciente não encontrado"}
                       </button>
-                      <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-[#636965]">
+                      <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-[#68716B]">
                         <span className={`font-medium ${getSessionStatusStyle(session.status)}`}>
                           {session.status}
                         </span>
@@ -324,7 +324,7 @@ export function AgendaView({
                     <button
                       type="button"
                       onClick={() => onStartAttendance(session.patientId, session.id)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D4DDD7] bg-[#EDF2EE] text-[#3D584A] text-xs font-medium hover:bg-[#E1EAE4] transition-colors whitespace-nowrap cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D4DDD7] bg-[#EDF2EE] text-[#1F3A32] text-xs font-medium hover:bg-[#E1EAE4] transition-colors whitespace-nowrap cursor-pointer"
                     >
                       <Mic className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Atender / IA</span>
@@ -333,7 +333,7 @@ export function AgendaView({
                       type="button"
                       onClick={() => openEditModal(session)}
                       aria-label={`Editar sessão de ${patient?.fullName ?? "paciente"}`}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E5E0D8] bg-white text-[#575E5A] text-xs font-medium hover:bg-[#F2EFE9] hover:text-[#2C302E] transition-colors whitespace-nowrap cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E2DED5] bg-white text-[#59635D] text-xs font-medium hover:bg-[#EFECE4] hover:text-[#26332D] transition-colors whitespace-nowrap cursor-pointer"
                     >
                       <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Editar</span>
@@ -349,16 +349,16 @@ export function AgendaView({
       {/* Modal Agendar / Editar Sessão */}
       {isModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2C302E]/35"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#26332D]/35"
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-session-title"
         >
-          <div className="w-full max-w-lg bg-white border border-[#E5E0D8] rounded-xl shadow-lg overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-[#E5E0D8]">
+          <div className="w-full max-w-lg bg-white border border-[#E2DED5] rounded-xl shadow-lg overflow-hidden">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-[#E2DED5]">
               <h2
                 id="modal-session-title"
-                className="font-display text-lg font-medium text-[#2C302E]"
+                className="font-display text-lg font-medium text-[#26332D]"
               >
                 {editingSession ? "Editar Sessão" : "Agendar Nova Sessão"}
               </h2>
@@ -366,7 +366,7 @@ export function AgendaView({
                 type="button"
                 onClick={() => setIsModalOpen(false)}
                 aria-label="Fechar janela"
-                className="p-1.5 rounded-lg text-[#636965] hover:bg-[#F2EFE9] hover:text-[#2C302E] transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-[#68716B] hover:bg-[#EFECE4] hover:text-[#26332D] transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -385,7 +385,7 @@ export function AgendaView({
                       setIsModalOpen(false);
                       onNavigateToPatients();
                     }}
-                    className="mt-3 inline-flex items-center rounded-lg bg-[#4E6E5D] px-3 py-2 text-xs font-semibold text-white hover:bg-[#3D584A] cursor-pointer"
+                    className="mt-3 inline-flex items-center rounded-lg bg-[#5A7265] px-3 py-2 text-xs font-semibold text-white hover:bg-[#1F3A32] cursor-pointer"
                   >
                     Ir para Pacientes
                   </button>
@@ -400,7 +400,7 @@ export function AgendaView({
               <div>
                 <label
                   htmlFor="session-patient"
-                  className="block text-xs font-medium text-[#575E5A] mb-1.5"
+                  className="block text-xs font-medium text-[#59635D] mb-1.5"
                 >
                   Paciente
                 </label>
@@ -408,7 +408,7 @@ export function AgendaView({
                   id="session-patient"
                   value={patientId}
                   onChange={(e) => setPatientId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-[#DCD6CC] bg-white text-sm text-[#2C302E] focus:outline-none focus:border-[#4E6E5D]"
+                  className="w-full px-3 py-2 rounded-lg border border-[#D8D2C8] bg-white text-sm text-[#26332D] focus:outline-none focus:border-[#5A7265]"
                   required
                   disabled={patients.length === 0}
                 >
@@ -425,7 +425,7 @@ export function AgendaView({
                 <div>
                   <label
                     htmlFor="session-date"
-                    className="block text-xs font-medium text-[#575E5A] mb-1.5"
+                    className="block text-xs font-medium text-[#59635D] mb-1.5"
                   >
                     Data
                   </label>
@@ -434,14 +434,14 @@ export function AgendaView({
                     type="date"
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-[#DCD6CC] bg-white text-sm text-[#2C302E] tabular-nums focus:outline-none focus:border-[#4E6E5D]"
+                    className="w-full px-3 py-2 rounded-lg border border-[#D8D2C8] bg-white text-sm text-[#26332D] tabular-nums focus:outline-none focus:border-[#5A7265]"
                     required
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="session-time"
-                    className="block text-xs font-medium text-[#575E5A] mb-1.5"
+                    className="block text-xs font-medium text-[#59635D] mb-1.5"
                   >
                     Horário
                   </label>
@@ -450,7 +450,7 @@ export function AgendaView({
                     type="time"
                     value={time}
                     onChange={(e) => setTime(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-[#DCD6CC] bg-white text-sm text-[#2C302E] tabular-nums focus:outline-none focus:border-[#4E6E5D]"
+                    className="w-full px-3 py-2 rounded-lg border border-[#D8D2C8] bg-white text-sm text-[#26332D] tabular-nums focus:outline-none focus:border-[#5A7265]"
                     required
                   />
                 </div>
@@ -459,7 +459,7 @@ export function AgendaView({
               <div>
                 <label
                   htmlFor="session-value"
-                  className="block text-xs font-medium text-[#575E5A] mb-1.5"
+                  className="block text-xs font-medium text-[#59635D] mb-1.5"
                 >
                   Valor da sessão (R$)
                 </label>
@@ -470,7 +470,7 @@ export function AgendaView({
                   min="0"
                   value={value}
                   onChange={(e) => setValue(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-[#DCD6CC] bg-white text-sm text-[#2C302E] tabular-nums focus:outline-none focus:border-[#4E6E5D]"
+                  className="w-full px-3 py-2 rounded-lg border border-[#D8D2C8] bg-white text-sm text-[#26332D] tabular-nums focus:outline-none focus:border-[#5A7265]"
                   required
                 />
               </div>
@@ -479,7 +479,7 @@ export function AgendaView({
                 <div>
                   <label
                     htmlFor="session-status"
-                    className="block text-xs font-medium text-[#575E5A] mb-1.5"
+                    className="block text-xs font-medium text-[#59635D] mb-1.5"
                   >
                     Status da sessão
                   </label>
@@ -487,7 +487,7 @@ export function AgendaView({
                     id="session-status"
                     value={status}
                     onChange={(e) => setStatus(e.target.value as SessionStatus)}
-                    className="w-full px-3 py-2 rounded-lg border border-[#DCD6CC] bg-white text-sm text-[#2C302E] focus:outline-none focus:border-[#4E6E5D]"
+                    className="w-full px-3 py-2 rounded-lg border border-[#D8D2C8] bg-white text-sm text-[#26332D] focus:outline-none focus:border-[#5A7265]"
                   >
                     {SESSION_STATUS_OPTIONS.map((opt) => (
                       <option key={opt} value={opt}>
@@ -499,7 +499,7 @@ export function AgendaView({
                 <div>
                   <label
                     htmlFor="session-payment"
-                    className="block text-xs font-medium text-[#575E5A] mb-1.5"
+                    className="block text-xs font-medium text-[#59635D] mb-1.5"
                   >
                     Pagamento
                   </label>
@@ -507,7 +507,7 @@ export function AgendaView({
                     id="session-payment"
                     value={paymentStatus}
                     onChange={(e) => setPaymentStatus(e.target.value as PaymentStatus)}
-                    className="w-full px-3 py-2 rounded-lg border border-[#DCD6CC] bg-white text-sm text-[#2C302E] focus:outline-none focus:border-[#4E6E5D]"
+                    className="w-full px-3 py-2 rounded-lg border border-[#D8D2C8] bg-white text-sm text-[#26332D] focus:outline-none focus:border-[#5A7265]"
                   >
                     {PAYMENT_STATUS_OPTIONS.map((opt) => (
                       <option key={opt} value={opt}>
@@ -518,18 +518,18 @@ export function AgendaView({
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#E5E0D8]">
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#E2DED5]">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 rounded-lg border border-[#E5E0D8] text-sm font-medium text-[#575E5A] hover:bg-[#F2EFE9] transition-colors cursor-pointer"
+                  className="px-4 py-2 rounded-lg border border-[#E2DED5] text-sm font-medium text-[#59635D] hover:bg-[#EFECE4] transition-colors cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={saving || patients.length === 0}
-                  className="px-4 py-2 rounded-lg bg-[#4E6E5D] text-white text-sm font-medium hover:bg-[#3D584A] disabled:opacity-60 transition-colors cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-[#5A7265] text-white text-sm font-medium hover:bg-[#1F3A32] disabled:opacity-60 transition-colors cursor-pointer"
                 >
                   {saving ? "Salvando..." : editingSession ? "Salvar alterações" : "Confirmar agendamento"}
                 </button>
