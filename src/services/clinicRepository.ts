@@ -94,7 +94,7 @@ function mapPatientRow(row: Tables<"patients">): Patient {
     emergencyContact: asString(row.emergency_contact),
     anamnesis: asString(row.anamnesis),
     createdAt,
-    updatedAt: createdAt,
+    updatedAt: asString(row.updated_at, createdAt),
   };
 }
 
@@ -149,21 +149,21 @@ class SupabaseClinicRepository implements ClinicRepository {
       supabase
         .from("patients")
         .select(
-          "id, user_id, full_name, phone, email, emergency_contact, anamnesis, status, created_at"
+          "id, user_id, full_name, phone, email, emergency_contact, anamnesis, status, created_at, updated_at"
         )
-        .order("created_at", { ascending: false }),
+        .order("created_at, updated_at", { ascending: false }),
       supabase
         .from("sessions")
         .select(
-          "id, user_id, patient_id, session_date, status, price, payment_status, created_at"
+          "id, user_id, patient_id, session_date, status, price, payment_status, created_at, updated_at"
         )
         .order("session_date", { ascending: true }),
       supabase
         .from("clinical_notes")
         .select(
-          "id, user_id, session_id, patient_id, raw_transcription, structured_summary, private_notes, created_at"
+          "id, user_id, session_id, patient_id, raw_transcription, structured_summary, private_notes, created_at, updated_at"
         )
-        .order("created_at", { ascending: false }),
+        .order("created_at, updated_at", { ascending: false }),
     ]);
 
     if (patientsRes.error) {
@@ -204,7 +204,7 @@ class SupabaseClinicRepository implements ClinicRepository {
         status: "Ativo",
       })
       .select(
-        "id, user_id, full_name, phone, email, emergency_contact, anamnesis, status, created_at"
+        "id, user_id, full_name, phone, email, emergency_contact, anamnesis, status, created_at, updated_at"
       )
       .single();
 
@@ -224,13 +224,16 @@ class SupabaseClinicRepository implements ClinicRepository {
       payload.emergency_contact = input.emergencyContact;
     }
     if (input.anamnesis !== undefined) payload.anamnesis = input.anamnesis;
+    if (Object.keys(payload).length === 0) {
+      throw new Error("Nenhuma alteração foi informada para o paciente.");
+    }
 
     const { data, error } = await supabase
       .from("patients")
       .update(payload)
       .eq("id", id)
       .select(
-        "id, user_id, full_name, phone, email, emergency_contact, anamnesis, status, created_at"
+        "id, user_id, full_name, phone, email, emergency_contact, anamnesis, status, created_at, updated_at"
       )
       .single();
 
@@ -256,7 +259,7 @@ class SupabaseClinicRepository implements ClinicRepository {
         payment_status: input.paymentStatus,
       })
       .select(
-        "id, user_id, patient_id, session_date, status, price, payment_status, created_at"
+        "id, user_id, patient_id, session_date, status, price, payment_status, created_at, updated_at"
       )
       .single();
 
@@ -290,7 +293,7 @@ class SupabaseClinicRepository implements ClinicRepository {
       .update(payload)
       .eq("id", id)
       .select(
-        "id, user_id, patient_id, session_date, status, price, payment_status, created_at"
+        "id, user_id, patient_id, session_date, status, price, payment_status, created_at, updated_at"
       )
       .single();
 
@@ -322,7 +325,7 @@ class SupabaseClinicRepository implements ClinicRepository {
         private_notes: input.privateNotes,
       })
       .select(
-        "id, user_id, session_id, patient_id, raw_transcription, structured_summary, private_notes, created_at"
+        "id, user_id, session_id, patient_id, raw_transcription, structured_summary, private_notes, created_at, updated_at"
       )
       .single();
 
@@ -360,7 +363,7 @@ class SupabaseClinicRepository implements ClinicRepository {
       .update(payload)
       .eq("id", id)
       .select(
-        "id, user_id, session_id, patient_id, raw_transcription, structured_summary, private_notes, created_at"
+        "id, user_id, session_id, patient_id, raw_transcription, structured_summary, private_notes, created_at, updated_at"
       )
       .single();
 
