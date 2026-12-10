@@ -1,17 +1,6 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { createClient } from "@supabase/supabase-js";
 
-type RequestLike = {
-  method?: string;
-  headers: Record<string, string | string[] | undefined>;
-  body?: unknown;
-};
-type ResponseLike = {
-  status(code: number): ResponseLike;
-  json(payload: unknown): void;
-  setHeader(name: string, value: string): void;
-};
-
 const MAX_AUDIO_BYTES = 30 * 1024 * 1024;
 const MIME_TYPES = new Set([
   "audio/webm", "audio/mpeg", "audio/mp3", "audio/wav", "audio/mp4", "audio/ogg",
@@ -48,9 +37,9 @@ export default async function handler(req, res) {
     return res.status(401).json({ error: "Sessão expirada ou inválida." });
   }
 
-  const body = req.body as { storagePath?: unknown; mimeType?: unknown } | undefined;
-  const storagePath = typeof body?.storagePath === "string" ? body.storagePath : "";
-  const mimeType = typeof body?.mimeType === "string" ? body.mimeType.toLowerCase() : "";
+  const body = req.body && typeof req.body === "object" ? req.body : {};
+  const storagePath = typeof body.storagePath === "string" ? body.storagePath : "";
+  const mimeType = typeof body.mimeType === "string" ? body.mimeType.toLowerCase() : "";
   const userId = userData.user.id;
 
   if (!storagePath || !storagePath.startsWith(`${userId}/`) ||
@@ -102,10 +91,7 @@ Gera dois campos:
       },
     });
 
-    const result = JSON.parse((response.text || "").trim()) as {
-      evolucaoClinica?: unknown;
-      transcricaoLimpa?: unknown;
-    };
+    const result = JSON.parse((response.text || "").trim());
     if (typeof result.evolucaoClinica !== "string" ||
         typeof result.transcricaoLimpa !== "string" ||
         result.evolucaoClinica.length > 100_000 ||
