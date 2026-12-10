@@ -1,4 +1,5 @@
 import { supabase } from "../lib/supabase";
+import type { Tables } from "../types/database";
 import {
   ClinicDataSnapshot,
   ClinicalRecord,
@@ -25,40 +26,6 @@ export interface ClinicRepository {
     id: string,
     input: Partial<NewClinicalRecordInput>
   ): Promise<ClinicalRecord>;
-}
-
-interface PatientRow {
-  id: string;
-  user_id: string;
-  full_name: string;
-  phone: string | null;
-  email: string | null;
-  emergency_contact: string | null;
-  anamnesis: string | null;
-  status: string | null;
-  created_at: string;
-}
-
-interface SessionRow {
-  id: string;
-  user_id: string;
-  patient_id: string;
-  session_date: string;
-  status: string;
-  price: number | string;
-  payment_status: string;
-  created_at: string;
-}
-
-interface ClinicalNoteRow {
-  id: string;
-  user_id: string;
-  session_id: string | null;
-  patient_id: string;
-  raw_transcription: string | null;
-  structured_summary: string | null;
-  private_notes: string | null;
-  created_at: string;
 }
 
 function asString(value: unknown, fallback = ""): string {
@@ -117,7 +84,7 @@ function combineLocalDateAndTimeToISO(dateStr: string, timeStr: string): string 
   return localDate.toISOString();
 }
 
-function mapPatientRow(row: PatientRow): Patient {
+function mapPatientRow(row: Tables<"patients">): Patient {
   const createdAt = asString(row.created_at, new Date().toISOString());
   return {
     id: asString(row.id),
@@ -131,7 +98,7 @@ function mapPatientRow(row: PatientRow): Patient {
   };
 }
 
-function mapSessionRow(row: SessionRow): Session {
+function mapSessionRow(row: Tables<"sessions">): Session {
   const createdAt = asString(row.created_at, new Date().toISOString());
   const { date, time } = parseSessionDateToLocalParts(asString(row.session_date));
 
@@ -149,7 +116,7 @@ function mapSessionRow(row: SessionRow): Session {
   };
 }
 
-function mapClinicalNoteRow(row: ClinicalNoteRow): ClinicalRecord {
+function mapClinicalNoteRow(row: Tables<"clinical_notes">): ClinicalRecord {
   const createdAt = asString(row.created_at, new Date().toISOString());
   return {
     id: asString(row.id),
@@ -211,13 +178,13 @@ class SupabaseClinicRepository implements ClinicRepository {
 
     return {
       patients: (patientsRes.data ?? []).map((row) =>
-        mapPatientRow(row as PatientRow)
+        mapPatientRow(row)
       ),
       sessions: (sessionsRes.data ?? []).map((row) =>
-        mapSessionRow(row as SessionRow)
+        mapSessionRow(row)
       ),
       clinicalRecords: (notesRes.data ?? []).map((row) =>
-        mapClinicalNoteRow(row as ClinicalNoteRow)
+        mapClinicalNoteRow(row)
       ),
     };
   }
@@ -245,7 +212,7 @@ class SupabaseClinicRepository implements ClinicRepository {
       throw new Error(error?.message || "Não foi possível cadastrar o paciente.");
     }
 
-    return mapPatientRow(data as PatientRow);
+    return mapPatientRow(data);
   }
 
   async updatePatient(id: string, input: UpdatePatientInput): Promise<Patient> {
@@ -271,7 +238,7 @@ class SupabaseClinicRepository implements ClinicRepository {
       throw new Error(error?.message || "Não foi possível atualizar o paciente.");
     }
 
-    return mapPatientRow(data as PatientRow);
+    return mapPatientRow(data);
   }
 
   async createSession(input: NewSessionInput): Promise<Session> {
@@ -297,7 +264,7 @@ class SupabaseClinicRepository implements ClinicRepository {
       throw new Error(error?.message || "Não foi possível agendar a sessão.");
     }
 
-    return mapSessionRow(data as SessionRow);
+    return mapSessionRow(data);
   }
 
   async updateSession(id: string, input: UpdateSessionInput): Promise<Session> {
@@ -328,7 +295,7 @@ class SupabaseClinicRepository implements ClinicRepository {
       throw new Error(error?.message || "Não foi possível atualizar a sessão.");
     }
 
-    return mapSessionRow(data as SessionRow);
+    return mapSessionRow(data);
   }
 
   async deleteSession(id: string): Promise<void> {
@@ -362,7 +329,7 @@ class SupabaseClinicRepository implements ClinicRepository {
       );
     }
 
-    return mapClinicalNoteRow(data as ClinicalNoteRow);
+    return mapClinicalNoteRow(data);
   }
 
   async updateClinicalRecord(
@@ -395,7 +362,7 @@ class SupabaseClinicRepository implements ClinicRepository {
       throw new Error(error?.message || "Não foi possível atualizar a evolução clínica.");
     }
 
-    return mapClinicalNoteRow(data as ClinicalNoteRow);
+    return mapClinicalNoteRow(data);
   }
 }
 
