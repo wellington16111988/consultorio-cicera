@@ -50,33 +50,25 @@ export function LoginView() {
     <div className="min-h-screen flex items-center justify-center bg-[#FAF8F5] px-4 py-12">
       <div className="w-full max-w-md bg-white border border-[#E5E0D8] rounded-xl p-8 sm:p-10">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-[#EDF2EE] text-[#4E6E5D] mb-4">
-            <svg
-              width="22"
-              height="22"
-              viewBox="0 0 24 24"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M12 21C12 21 5 16.5 5 10.5C5 6.5 8 3 12 3C16 3 19 6.5 19 10.5C19 16.5 12 21 12 21Z"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M12 21V9M12 13L15.5 10.5M12 15.5L8.5 13"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-            </svg>
-          </div>
-          <h1 className="font-display text-2xl font-medium tracking-tight text-[#2C302E] text-balance">
-            Cícera Alves da Silva
-          </h1>
-          <p className="mt-1.5 text-sm text-[#636965]">Consultório de Psicologia</p>
+          <img
+            src="https://ciceraalvespsicologa.com/wp-content/uploads/2026/11/psicologa-cicera-alves-da-silva-tcc.webp"
+            alt="Retrato profissional de Cícera Alves da Silva"
+            width="100"
+            height="100"
+            loading="eager"
+            decoding="async"
+            className="mx-auto mb-4 h-20 w-20 rounded-full border-4 border-[#EDF2EE] object-cover"
+          />
+          <img
+            src="https://ciceraalvespsicologa.com/wp-content/uploads/2026/09/logo-cicera-alves-silva.webp"
+            alt="Cícera Alves da Silva — Psicóloga"
+            width="492"
+            height="89"
+            loading="eager"
+            decoding="async"
+            className="mx-auto h-auto w-full max-w-[250px] object-contain"
+          />
+          <p className="mt-2 text-sm text-[#636965]">Consultório de Psicologia</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5" noValidate>
