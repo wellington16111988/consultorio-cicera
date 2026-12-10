@@ -164,7 +164,7 @@ class SupabaseClinicRepository implements ClinicRepository {
         .select(
           "id, user_id, session_id, patient_id, raw_transcription, structured_summary, private_notes, created_at, updated_at"
         )
-        .order("created_at, updated_at", { ascending: false }),
+        .order("updated_at", { ascending: false }),
     ]);
 
     if (patientsRes.error) {
