@@ -112,7 +112,7 @@ function mapSessionRow(row: Tables<"sessions">): Session {
     paymentStatus:
       (asString(row.payment_status, "Pendente") as PaymentStatus) || "Pendente",
     createdAt,
-    updatedAt: createdAt,
+    updatedAt: asString(row.updated_at, createdAt),
   };
 }
 
@@ -126,7 +126,7 @@ function mapClinicalNoteRow(row: Tables<"clinical_notes">): ClinicalRecord {
     cleanTranscript: asString(row.raw_transcription),
     privateNotes: asString(row.private_notes),
     createdAt,
-    updatedAt: createdAt,
+    updatedAt: asString(row.updated_at, createdAt),
   };
 }
 
