@@ -152,7 +152,7 @@ class SupabaseClinicRepository implements ClinicRepository {
         .select(
           "id, user_id, full_name, phone, email, emergency_contact, anamnesis, status, created_at, updated_at"
         )
-        .order("created_at, updated_at", { ascending: false }),
+        .order("updated_at", { ascending: false }),
       supabase
         .from("sessions")
         .select(
