@@ -12,7 +12,7 @@ interface SidebarProps {
 }
 
 const NAV_ITEMS: { id: AppTab; label: string; icon: typeof Calendar }[] = [
-  { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { id: "dashboard", label: "Início", icon: LayoutDashboard },
   { id: "agenda", label: "Agenda", icon: Calendar },
   { id: "pacientes", label: "Pacientes", icon: Users },
   { id: "atendimento", label: "Atendimento & IA", icon: Mic },
