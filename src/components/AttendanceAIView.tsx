@@ -306,16 +306,25 @@ export function AttendanceAIView({
         signal: controller.signal,
       });
 
-      const payload = (await response.json()) as {
+      const responseText = await response.text();
+      const dataLines = responseText
+        .split("\\n")
+        .filter((line) => line.startsWith("data:"))
+        .map((line) => line.slice(5).trim());
+      const finalData = dataLines[dataLines.length - 1];
+      let payload: {
         evolucaoClinica?: string;
         transcricaoLimpa?: string;
         error?: string;
       };
+      try {
+        payload = JSON.parse(finalData || responseText);
+      } catch {
+        throw new Error("O servidor terminou a ligação sem devolver um resultado válido. Tente novamente.");
+      }
 
-      if (!response.ok) {
-        throw new Error(
-          payload.error || "Não foi possível processar o áudio com a IA."
-        );
+      if (!response.ok || payload.error) {
+        throw new Error(payload.error || "Não foi possível processar o áudio com a IA.");
       }
 
       setStructuredEvolution(payload.evolucaoClinica || "");
