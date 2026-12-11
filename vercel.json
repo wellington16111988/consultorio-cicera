@@ -5,7 +5,7 @@
   "installCommand": "bun install --frozen-lockfile",
   "functions": {
     "api/clinical/process-audio.js": {
-      "maxDuration": 60
+      "maxDuration": 300
     }
   }
 }
