@@ -10,6 +10,7 @@ import { pipeline } from "node:stream/promises";
 
 const MAX_AUDIO_BYTES = 50 * 1024 * 1024;
 const GEMINI_FILE_READY_TIMEOUT_MS = 90_000;
+const GEMINI_MODEL = "gemini-3.5-flash-lite";
 const MIME_TYPES = new Set(["audio/webm", "audio/mpeg", "audio/mp3", "audio/wav", "audio/mp4", "audio/ogg"]);
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -26,6 +27,25 @@ async function retryCleanup(operation, attempts = 3) {
     }
   }
   return false;
+}
+
+function getProviderError(error) {
+  const raw = error instanceof Error ? error.message : String(error || "Erro desconhecido");
+  try {
+    const parsed = JSON.parse(raw);
+    const detail = parsed?.error || parsed;
+    return {
+      message: String(detail?.message || raw).slice(0, 700),
+      code: detail?.status || detail?.code || error?.status || error?.code || null,
+      httpStatus: Number(detail?.code || error?.status) || null,
+    };
+  } catch {
+    return {
+      message: raw.replace(/AIza[0-9A-Za-z_-]{20,}/g, "[chave ocultada]").slice(0, 700),
+      code: error?.status || error?.code || null,
+      httpStatus: Number(error?.status) || null,
+    };
+  }
 }
 
 async function waitForGeminiFile(ai, file) {
@@ -133,7 +153,7 @@ Gera dois campos:
 2. transcricaoLimpa: transcrição fiel e organizada de todo o áudio, preservando o sentido, os detalhes clinicamente relevantes e a sequência da conversa. Corrige apenas hesitações sem significado e repetições acidentais; não resumas nem omitas conteúdo.`;
 
     const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
+      model: GEMINI_MODEL,
       contents: [{
         role: "user",
         parts: [
@@ -166,7 +186,8 @@ Gera dois campos:
     result = { evolucaoClinica: parsed.evolucaoClinica, transcricaoLimpa: parsed.transcricaoLimpa };
     statusCode = 200;
   } catch (error) {
-    const message = error instanceof Error ? error.message : "";
+    const message = error instanceof Error ? error.message : String(error || "");
+    const provider = getProviderError(error);
     if (message === "CONFIG_GEMINI_MISSING") {
       result = { error: "A chave da IA não está configurada no servidor. Adicione GEMINI_API_KEY na Vercel e faça um novo deploy." };
       statusCode = 503;
@@ -177,9 +198,18 @@ Gera dois campos:
       result = { error: message };
       statusCode = 422;
     } else {
-      console.error("Falha no processamento clínico de áudio.", { message: message || "Erro desconhecido" });
-      result = { error: "Não foi possível concluir o processamento do áudio. Verifique se o ficheiro é válido e tente novamente. Se o áudio for muito longo, divida-o em partes menores." };
-      statusCode = 502;
+      const providerCode = provider.code ? ` (${provider.code})` : "";
+      const providerMessage = provider.message || "Erro não identificado no serviço Gemini.";
+      console.error("Falha no processamento clínico de áudio.", {
+        providerCode: provider.code || null,
+        httpStatus: provider.httpStatus || null,
+        message: providerMessage,
+        model: GEMINI_MODEL,
+      });
+      result = {
+        error: `Falha no serviço Gemini${providerCode}: ${providerMessage}`,
+      };
+      statusCode = provider.httpStatus === 429 ? 429 : 502;
     }
   } finally {
     clearInterval(heartbeat);
