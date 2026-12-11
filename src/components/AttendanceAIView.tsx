@@ -308,7 +308,7 @@ export function AttendanceAIView({
 
       const responseText = await response.text();
       const dataLines = responseText
-        .split("\\n")
+        .split("\n")
         .filter((line) => line.startsWith("data:"))
         .map((line) => line.slice(5).trim());
       const finalData = dataLines[dataLines.length - 1];
