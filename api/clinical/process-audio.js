@@ -80,6 +80,14 @@ export default async function handler(req, res) {
   let result = null;
   let statusCode = 502;
   let cleanupConfirmed = true;
+  res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+  res.setHeader("Cache-Control", "no-cache, no-transform");
+  res.setHeader("Connection", "keep-alive");
+  res.flushHeaders?.();
+  res.write(": processamento iniciado\\n\\n");
+  const heartbeat = setInterval(() => {
+    if (!res.writableEnded) res.write(": processamento em curso\\n\\n");
+  }, 15_000);
 
   try {
     const geminiKey = process.env.GEMINI_API_KEY;
@@ -174,6 +182,7 @@ Gera dois campos:
       statusCode = 502;
     }
   } finally {
+    clearInterval(heartbeat);
     if (geminiFile?.name && ai) {
       cleanupConfirmed = (await retryCleanup(() => ai.files.delete({ name: geminiFile.name }))) && cleanupConfirmed;
     }
@@ -188,7 +197,9 @@ Gera dois campos:
   }
 
   if (!cleanupConfirmed) {
-    return res.status(500).json({ error: "O processamento terminou, mas não foi possível confirmar a eliminação de todos os ficheiros temporários. Verifique o armazenamento antes de voltar a enviar o áudio." });
+    statusCode = 500;
+    result = { error: "O processamento terminou, mas não foi possível confirmar a eliminação de todos os ficheiros temporários. Verifique o armazenamento antes de voltar a enviar o áudio." };
   }
-  return res.status(statusCode).json(result || { error: "Não foi possível processar o áudio." });
+  res.write(`data: ${JSON.stringify(result || { error: "Não foi possível processar o áudio." })}\\n\\n`);
+  return res.end();
 }
