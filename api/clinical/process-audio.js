@@ -1,14 +1,47 @@
-import { GoogleGenAI, Type } from "@google/genai";
+import { GoogleGenAI, Type, createPartFromUri } from "@google/genai";
 import { createClient } from "@supabase/supabase-js";
+import { createWriteStream } from "node:fs";
+import { rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { randomUUID } from "node:crypto";
+import { Readable, Transform } from "node:stream";
+import { pipeline } from "node:stream/promises";
 
-const MAX_AUDIO_BYTES = 30 * 1024 * 1024;
-const MIME_TYPES = new Set([
-  "audio/webm", "audio/mpeg", "audio/mp3", "audio/wav", "audio/mp4", "audio/ogg",
-]);
+const MAX_AUDIO_BYTES = 50 * 1024 * 1024;
+const GEMINI_FILE_READY_TIMEOUT_MS = 90_000;
+const MIME_TYPES = new Set(["audio/webm", "audio/mpeg", "audio/mp3", "audio/wav", "audio/mp4", "audio/ogg"]);
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function retryCleanup(operation, attempts = 3) {
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    try {
+      await operation();
+      return true;
+    } catch (error) {
+      if (attempt < attempts - 1) await wait(500 * (attempt + 1));
+      else console.error("Falha ao confirmar a limpeza de um ficheiro temporário.", {
+        message: error instanceof Error ? error.message : "Erro desconhecido",
+      });
+    }
+  }
+  return false;
+}
+
+async function waitForGeminiFile(ai, file) {
+  const startedAt = Date.now();
+  let current = file;
+  while (current.state === "PROCESSING" && Date.now() - startedAt < GEMINI_FILE_READY_TIMEOUT_MS) {
+    await wait(1500);
+    current = await ai.files.get({ name: file.name });
+  }
+  if (current.state === "FAILED") throw new Error("O Gemini não conseguiu preparar o ficheiro de áudio.");
+  if (current.state !== "ACTIVE") throw new Error("O ficheiro de áudio demorou demasiado tempo a ficar disponível no Gemini.");
+  return current;
+}
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
-
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "Método não permitido." });
@@ -16,96 +49,146 @@ export default async function handler(req, res) {
 
   const authHeader = req.headers.authorization;
   const token = typeof authHeader === "string" && authHeader.startsWith("Bearer ")
-    ? authHeader.slice(7).trim()
-    : "";
+    ? authHeader.slice(7).trim() : "";
   if (!token) return res.status(401).json({ error: "Sessão não autenticada. Faça login novamente." });
 
   const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
   const supabaseKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
-  const geminiKey = process.env.GEMINI_API_KEY;
-  if (!supabaseUrl || !supabaseKey || !geminiKey) {
-    return res.status(500).json({ error: "A configuração do serviço está incompleta no servidor." });
+  if (!supabaseUrl || !supabaseKey) {
+    return res.status(500).json({ error: "A configuração do Supabase no servidor está incompleta. Verifique SUPABASE_URL e SUPABASE_ANON_KEY na Vercel." });
   }
 
   const supabase = createClient(supabaseUrl, supabaseKey, {
     global: { headers: { Authorization: `Bearer ${token}` } },
     auth: { persistSession: false, autoRefreshToken: false },
   });
-
   const { data: userData, error: authError } = await supabase.auth.getUser(token);
-  if (authError || !userData.user) {
-    return res.status(401).json({ error: "Sessão expirada ou inválida." });
-  }
+  if (authError || !userData.user) return res.status(401).json({ error: "Sessão expirada ou inválida. Entre novamente." });
 
   const body = req.body && typeof req.body === "object" ? req.body : {};
   const storagePath = typeof body.storagePath === "string" ? body.storagePath : "";
-  const mimeType = typeof body.mimeType === "string" ? body.mimeType.toLowerCase() : "";
+  const mimeType = typeof body.mimeType === "string" ? body.mimeType.split(";")[0].trim().toLowerCase() : "";
   const userId = userData.user.id;
-
-  if (!storagePath || !storagePath.startsWith(`${userId}/`) ||
-      storagePath.includes("..") || storagePath.startsWith("/") ||
-      !MIME_TYPES.has(mimeType)) {
+  if (!storagePath || !storagePath.startsWith(`${userId}/`) || storagePath.includes("..") ||
+      storagePath.startsWith("/") || !MIME_TYPES.has(mimeType)) {
     return res.status(400).json({ error: "Ficheiro ou formato de áudio inválido." });
   }
 
-  let downloaded = false;
-  try {
-    const { data: audioBlob, error: downloadError } = await supabase.storage
-      .from("clinical-audio")
-      .download(storagePath);
-    if (downloadError || !audioBlob) {
-      return res.status(404).json({ error: "Não foi possível localizar o áudio enviado." });
-    }
-    downloaded = true;
-    if (audioBlob.size === 0 || audioBlob.size > MAX_AUDIO_BYTES) {
-      return res.status(413).json({ error: "O áudio está vazio ou excede o limite de 30 MB." });
-    }
+  let ai = null;
+  let geminiFile = null;
+  let tempFilePath = null;
+  let result = null;
+  let statusCode = 502;
+  let cleanupConfirmed = true;
 
-    const audioBase64 = Buffer.from(await audioBlob.arrayBuffer()).toString("base64");
-    const ai = new GoogleGenAI({ apiKey: geminiKey });
-    const systemInstruction = `És uma assistente técnica especializada em documentação clínica psicológica. Analisa apenas o conteúdo fornecido e escreve em português claro e profissional. Não inventes sintomas, diagnósticos, acontecimentos ou dados de identificação.
+  try {
+    const geminiKey = process.env.GEMINI_API_KEY;
+    if (!geminiKey) throw new Error("CONFIG_GEMINI_MISSING");
+    ai = new GoogleGenAI({ apiKey: geminiKey });
+
+    const { data: signedData, error: signedUrlError } = await supabase.storage
+      .from("clinical-audio").createSignedUrl(storagePath, 300);
+    if (signedUrlError || !signedData?.signedUrl) throw new Error("Não foi possível preparar o áudio privado para processamento.");
+
+    const downloadResponse = await fetch(signedData.signedUrl);
+    if (!downloadResponse.ok || !downloadResponse.body) throw new Error("Não foi possível descarregar o áudio privado para processamento.");
+    const declaredLength = Number(downloadResponse.headers.get("content-length") || 0);
+    if (declaredLength > MAX_AUDIO_BYTES) throw new Error("AUDIO_TOO_LARGE");
+
+    const extensions = { "audio/webm": "webm", "audio/mpeg": "mp3", "audio/mp3": "mp3", "audio/wav": "wav", "audio/mp4": "m4a", "audio/ogg": "ogg" };
+    tempFilePath = join(tmpdir(), `clinical-audio-${randomUUID()}.${extensions[mimeType]}`);
+    let downloadedBytes = 0;
+    const sizeGuard = new Transform({
+      transform(chunk, encoding, callback) {
+        downloadedBytes += chunk.length;
+        if (downloadedBytes > MAX_AUDIO_BYTES) return callback(new Error("AUDIO_TOO_LARGE"));
+        callback(null, chunk);
+      },
+    });
+    await pipeline(Readable.fromWeb(downloadResponse.body), sizeGuard, createWriteStream(tempFilePath, { flags: "wx" }));
+    if (downloadedBytes === 0) throw new Error("O ficheiro de áudio está vazio.");
+
+    // Files API is the recommended path for audio files above 20 MB.
+    geminiFile = await ai.files.upload({ file: tempFilePath, config: { mimeType } });
+    if (!geminiFile?.name || !geminiFile?.uri) throw new Error("O Gemini não devolveu uma referência válida para o ficheiro.");
+    geminiFile = await waitForGeminiFile(ai, geminiFile);
+
+    const systemInstruction = `És uma assistente técnica de apoio à documentação clínica psicológica.
+Analisa exclusivamente o conteúdo audível fornecido. Não inventes sintomas, diagnósticos, acontecimentos, intervenções, emoções, citações, nomes, datas ou dados de identificação.
+Não deduzas sinais não verbais, expressões faciais ou estado mental que não possam ser estabelecidos apenas pelo áudio.
+Quando uma palavra ou passagem não for compreensível, assinala [inaudível] na transcrição em vez de adivinhar.
+Distingue paciente e psicóloga apenas quando a voz ou o contexto permitirem essa identificação. Caso contrário, usa "Interlocutor não identificado".
+Não transformes hipóteses em factos nem atribuas ao paciente informação dita pela psicóloga.
 
 Gera dois campos:
-1. evolucaoClinica: evolução estruturada com quatro secções: 1. Queixas e Temas Centrais; 2. Estado Emocional Observado; 3. Intervenções Realizadas; 4. Encaminhamentos / Tarefas. Se não houver informação explícita, indica-o objetivamente.
-2. transcricaoLimpa: transcrição organizada, corrigindo hesitações sem alterar o sentido clínico e identificando interlocutores apenas quando distinguíveis.`;
+1. evolucaoClinica: texto estruturado com quatro secções: 1. Queixas e Temas Centrais; 2. Estado Emocional Observável no Discurso; 3. Intervenções Realizadas; 4. Encaminhamentos / Tarefas. Inclui apenas informação sustentada pelo áudio. Se uma secção não tiver informação explícita, escreve "Não identificado no áudio".
+2. transcricaoLimpa: transcrição fiel e organizada de todo o áudio, preservando o sentido, os detalhes clinicamente relevantes e a sequência da conversa. Corrige apenas hesitações sem significado e repetições acidentais; não resumas nem omitas conteúdo.`;
 
     const response = await ai.models.generateContent({
       model: "gemini-2.5-flash",
-      contents: {
+      contents: [{
+        role: "user",
         parts: [
-          { inlineData: { mimeType, data: audioBase64 } },
-          { text: "Processa o áudio e devolve a evolução clínica estruturada e a transcrição limpa." },
+          createPartFromUri(geminiFile.uri, geminiFile.mimeType || mimeType),
+          { text: "Analisa integralmente o áudio. Devolve a evolução clínica estruturada e a transcrição completa, sem acrescentar informação que não esteja audível." },
         ],
-      },
+      }],
       config: {
         systemInstruction,
         responseMimeType: "application/json",
         responseSchema: {
           type: Type.OBJECT,
-          properties: {
-            evolucaoClinica: { type: Type.STRING },
-            transcricaoLimpa: { type: Type.STRING },
-          },
+          properties: { evolucaoClinica: { type: Type.STRING }, transcricaoLimpa: { type: Type.STRING } },
           required: ["evolucaoClinica", "transcricaoLimpa"],
         },
+        maxOutputTokens: 32768,
+        temperature: 0.1,
       },
     });
 
-    const result = JSON.parse((response.text || "").trim());
-    if (typeof result.evolucaoClinica !== "string" ||
-        typeof result.transcricaoLimpa !== "string" ||
-        result.evolucaoClinica.length > 100_000 ||
-        result.transcricaoLimpa.length > 500_000) {
-      return res.status(502).json({ error: "A resposta da IA não passou na validação." });
-    }
+    let parsed;
+    try { parsed = JSON.parse((response.text || "").trim()); }
+    catch { throw new Error("A IA terminou o processamento, mas devolveu uma resposta que não pôde ser validada. Tente novamente."); }
 
-    return res.status(200).json(result);
-  } catch {
-    // Do not log audio, transcript, patient data, tokens, or provider payloads.
-    return res.status(502).json({ error: "Não foi possível processar o áudio. Tente novamente." });
-  } finally {
-    if (downloaded) {
-      await supabase.storage.from("clinical-audio").remove([storagePath]).catch(() => undefined);
+    if (typeof parsed.evolucaoClinica !== "string" || typeof parsed.transcricaoLimpa !== "string" ||
+        !parsed.evolucaoClinica.trim() || !parsed.transcricaoLimpa.trim() ||
+        parsed.evolucaoClinica.length > 100_000 || parsed.transcricaoLimpa.length > 500_000) {
+      throw new Error("A resposta da IA não passou na validação. Tente novamente com o áudio dividido em partes menores.");
     }
+    result = { evolucaoClinica: parsed.evolucaoClinica, transcricaoLimpa: parsed.transcricaoLimpa };
+    statusCode = 200;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    if (message === "CONFIG_GEMINI_MISSING") {
+      result = { error: "A chave da IA não está configurada no servidor. Adicione GEMINI_API_KEY na Vercel e faça um novo deploy." };
+      statusCode = 503;
+    } else if (message === "AUDIO_TOO_LARGE") {
+      result = { error: "O áudio excede o limite de 50 MB. Comprima o ficheiro e tente novamente." };
+      statusCode = 413;
+    } else if (/^(Não foi possível|O ficheiro|A IA terminou|A resposta)/.test(message)) {
+      result = { error: message };
+      statusCode = 422;
+    } else {
+      console.error("Falha no processamento clínico de áudio.", { message: message || "Erro desconhecido" });
+      result = { error: "Não foi possível concluir o processamento do áudio. Verifique se o ficheiro é válido e tente novamente. Se o áudio for muito longo, divida-o em partes menores." };
+      statusCode = 502;
+    }
+  } finally {
+    if (geminiFile?.name && ai) {
+      cleanupConfirmed = (await retryCleanup(() => ai.files.delete({ name: geminiFile.name }))) && cleanupConfirmed;
+    }
+    if (tempFilePath) {
+      cleanupConfirmed = (await retryCleanup(() => rm(tempFilePath, { force: true }))) && cleanupConfirmed;
+    }
+    // This also runs when GEMINI_API_KEY is missing or Gemini processing fails.
+    cleanupConfirmed = (await retryCleanup(async () => {
+      const { error } = await supabase.storage.from("clinical-audio").remove([storagePath]);
+      if (error) throw error;
+    })) && cleanupConfirmed;
   }
+
+  if (!cleanupConfirmed) {
+    return res.status(500).json({ error: "O processamento terminou, mas não foi possível confirmar a eliminação de todos os ficheiros temporários. Verifique o armazenamento antes de voltar a enviar o áudio." });
+  }
+  return res.status(statusCode).json(result || { error: "Não foi possível processar o áudio." });
 }
