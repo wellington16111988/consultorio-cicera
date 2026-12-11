@@ -84,9 +84,9 @@ export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-cache, no-transform");
   res.setHeader("Connection", "keep-alive");
   res.flushHeaders?.();
-  res.write(": processamento iniciado\\n\\n");
+  res.write(": processamento iniciado\n\n");
   const heartbeat = setInterval(() => {
-    if (!res.writableEnded) res.write(": processamento em curso\\n\\n");
+    if (!res.writableEnded) res.write(": processamento em curso\n\n");
   }, 15_000);
 
   try {
@@ -200,6 +200,6 @@ Gera dois campos:
     statusCode = 500;
     result = { error: "O processamento terminou, mas não foi possível confirmar a eliminação de todos os ficheiros temporários. Verifique o armazenamento antes de voltar a enviar o áudio." };
   }
-  res.write(`data: ${JSON.stringify(result || { error: "Não foi possível processar o áudio." })}\\n\\n`);
+  res.write(`data: ${JSON.stringify(result || { error: "Não foi possível processar o áudio." })}\n\n`);
   return res.end();
 }
