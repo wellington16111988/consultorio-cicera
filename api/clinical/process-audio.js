@@ -170,7 +170,6 @@ Gera dois campos:
           required: ["evolucaoClinica", "transcricaoLimpa"],
         },
         maxOutputTokens: 32768,
-        temperature: 0.1,
       },
     });
 
