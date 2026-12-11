@@ -1,4 +1,4 @@
-import { GoogleGenAI, Type, createPartFromUri } from "@google/genai";
+import { GoogleGenAI, createPartFromUri } from "@google/genai";
 import { createClient } from "@supabase/supabase-js";
 import { createWriteStream } from "node:fs";
 import { rm } from "node:fs/promises";
@@ -164,10 +164,14 @@ Gera dois campos:
       config: {
         systemInstruction,
         responseMimeType: "application/json",
-        responseSchema: {
-          type: Type.OBJECT,
-          properties: { evolucaoClinica: { type: Type.STRING }, transcricaoLimpa: { type: Type.STRING } },
+        responseJsonSchema: {
+          type: "object",
+          properties: {
+            evolucaoClinica: { type: "string" },
+            transcricaoLimpa: { type: "string" },
+          },
           required: ["evolucaoClinica", "transcricaoLimpa"],
+          additionalProperties: false,
         },
         maxOutputTokens: 32768,
       },
