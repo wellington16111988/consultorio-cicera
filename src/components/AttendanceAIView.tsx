@@ -246,6 +246,10 @@ export function AttendanceAIView({
   };
 
   const processAudioBlobWithAI = async (blob: Blob, mimeType: string, label: string) => {
+    if (blob.size > 50 * 1024 * 1024) {
+      setAiError("O áudio excede o limite de 50 MB. Comprima o ficheiro ou divida a gravação em partes menores.");
+      return;
+    }
     setIsProcessingAI(true);
     setAiError(null);
     setSaveSuccessPatientId(null);
@@ -462,8 +466,8 @@ export function AttendanceAIView({
     setAiError(null);
     setSaveSuccessPatientId(null);
 
-    if (file.size > 30 * 1024 * 1024) {
-      setAiError("O arquivo selecionado ultrapassa o limite de 30 MB.");
+    if (file.size > 50 * 1024 * 1024) {
+      setAiError("O ficheiro selecionado ultrapassa o limite de 50 MB. Comprima-o ou divida-o em partes menores.");
       event.target.value = "";
       return;
     }
@@ -802,8 +806,8 @@ export function AttendanceAIView({
                   Enviar arquivo de áudio gravado
                 </p>
                 <p className="mt-0.5 text-xs text-[#68716B]">
-                  Selecione um arquivo .mp3, .wav, .m4a ou .webm do seu dispositivo para gerar a
-                  evolução e transcrição automaticamente.
+                  Selecione um ficheiro .mp3, .wav, .m4a ou .webm (máximo 50 MB) para gerar a
+                  evolução e transcrição. Áudios longos podem demorar alguns minutos.
                 </p>
               </div>
             </div>
@@ -860,7 +864,7 @@ export function AttendanceAIView({
           <div className="flex items-center gap-3 p-4 rounded-lg bg-[#EDF2EE] border border-[#D4DDD7] text-[#1F3A32]">
             <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />
             <span className="text-sm font-medium">
-              Processando áudio com Gemini 2.5 Flash para gerar evolução clínica e transcrição...
+              A enviar e a analisar o áudio com Gemini 2.5 Flash. Áudios longos podem demorar alguns minutos; mantenha esta página aberta até terminar...
             </span>
           </div>
         )}
