@@ -13,7 +13,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = pg_catalog, auth
-as $
+as $audit$
 declare
   v_changed text[] := '{}';
   v_old jsonb;
@@ -52,9 +52,13 @@ begin
     (v_note_id,v_owner_id,auth.uid(),tg_op,v_changed);
   if tg_op = 'DELETE' then return old; end if;
   return new;
-end $$;
+end $audit$;
 
 drop trigger if exists clinical_notes_audit_update_delete on public.clinical_notes;
 create trigger clinical_notes_audit_insert_update_delete
 after insert or update or delete on public.clinical_notes
 for each row execute function public.audit_clinical_note_change();
+
+-- Ensure the user-scoped cleanup RPC can resolve auth.uid() with a fixed search path.
+alter function public.mark_clinical_audio_cleanup(uuid,boolean,boolean)
+  set search_path = pg_catalog, private, auth;
