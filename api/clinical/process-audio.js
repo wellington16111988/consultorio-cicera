@@ -102,6 +102,8 @@ export default async function handler(req, res) {
   let result = null;
   let statusCode = 502;
   let cleanupConfirmed = true;
+  let storageDeleted = false;
+  let geminiDeleted = !geminiFile;
   let claimedJob = null;
   let succeeded = false;
   res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
@@ -231,21 +233,22 @@ Gera dois campos:
   } finally {
     clearInterval(heartbeat);
     if (geminiFile?.name && ai) {
-      cleanupConfirmed = (await retryCleanup(() => ai.files.delete({ name: geminiFile.name }))) && cleanupConfirmed;
+      geminiDeleted = await retryCleanup(() => ai.files.delete({ name: geminiFile.name }));
+      cleanupConfirmed = geminiDeleted && cleanupConfirmed;
     }
     if (tempFilePath) {
       cleanupConfirmed = (await retryCleanup(() => rm(tempFilePath, { force: true }))) && cleanupConfirmed;
     }
     // This also runs when GEMINI_API_KEY is missing or Gemini processing fails.
-    const storageDeleted = await retryCleanup(async () => {
-      const { error } = await supabase.storage.from("clinical-audio").remove([storagePath]);
-      if (error) throw error;
-    });
-    cleanupConfirmed = storageDeleted && cleanupConfirmed;
     if (claimedJob) {
+      storageDeleted = await retryCleanup(async () => {
+        const { error } = await supabase.storage.from("clinical-audio").remove([storagePath]);
+        if (error) throw error;
+      });
+      cleanupConfirmed = storageDeleted && cleanupConfirmed;
       await supabase.rpc("finish_clinical_audio_job", {
         p_job_id:jobId,p_succeeded:succeeded && cleanupConfirmed,
-        p_storage_deleted:storageDeleted,p_gemini_deleted:!geminiFile || !ai || cleanupConfirmed,
+        p_storage_deleted:storageDeleted,p_gemini_deleted:geminiDeleted,
       });
     }
   }
