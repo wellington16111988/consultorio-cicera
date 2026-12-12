@@ -153,7 +153,8 @@ export default async function handler(req, res) {
     // Files API is the recommended path for audio files above 20 MB.
     geminiFile = await ai.files.upload({ file: tempFilePath, config: { mimeType } });
     if (!geminiFile?.name || !geminiFile?.uri) throw new Error("O Gemini não devolveu uma referência válida para o ficheiro.");
-    await supabase.rpc("set_clinical_audio_gemini_file", {p_job_id:jobId,p_file_name:geminiFile.name});
+    const { error: geminiReferenceError } = await supabase.rpc("set_clinical_audio_gemini_file", {p_job_id:jobId,p_file_name:geminiFile.name});
+    if (geminiReferenceError) throw new Error("Não foi possível registar a referência temporária do ficheiro Gemini.");
     geminiFile = await waitForGeminiFile(ai, geminiFile);
 
     const systemInstruction = `És uma assistente técnica de apoio à documentação clínica psicológica.
