@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import { History, RefreshCw, FileText, Trash2, Plus } from "lucide-react";
 import type { ClinicalAuditEntry, Patient } from "../types/clinic";
 
@@ -19,8 +18,6 @@ const FIELD_LABELS: Record<string, string> = {
 };
 
 export function ClinicalAuditView({ entries, patients, onRefresh }: ClinicalAuditViewProps) {
-  const patientNames = useMemo(() => new Map(patients.map((patient) => [patient.id, patient.fullName])), [patients]);
-
   return (
     <section className="space-y-6">
       <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -50,8 +47,6 @@ export function ClinicalAuditView({ entries, patients, onRefresh }: ClinicalAudi
       ) : (
         <div className="space-y-3">
           {entries.map((entry) => {
-            const patientId = entry.changedFields.includes("patient_id") ? null : null;
-            const patientName = patientId ? patientNames.get(patientId) : null;
             const isDelete = entry.eventType === "DELETE";
             const isInsert = entry.eventType === "INSERT";
             return (
@@ -63,7 +58,7 @@ export function ClinicalAuditView({ entries, patients, onRefresh }: ClinicalAudi
                     </div>
                     <div>
                       <p className="text-sm font-semibold text-[#26332D]">{isDelete ? "Prontuário eliminado" : isInsert ? "Prontuário criado" : "Prontuário alterado"}</p>
-                      <p className="mt-0.5 text-xs text-[#68716B]">{patientName ?? "Registo clínico"} · {entry.clinicalNoteId}</p>
+                      <p className="mt-0.5 text-xs text-[#68716B]">Registo clínico · {entry.clinicalNoteId}</p>
                     </div>
                   </div>
                   <time className="text-xs text-[#737B76]" dateTime={entry.changedAt}>{new Date(entry.changedAt).toLocaleString("pt-PT")}</time>
