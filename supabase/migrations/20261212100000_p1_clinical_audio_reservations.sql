@@ -122,8 +122,8 @@ create or replace function public.list_stale_clinical_audio_jobs()
 returns table(job_id uuid,storage_path text,gemini_file_name text,storage_deleted_at timestamptz,gemini_deleted_at timestamptz)
 language sql security definer set search_path=pg_catalog,private,auth
 as $$
- select id,storage_path,gemini_file_name,storage_deleted_at,gemini_deleted_at
- from private.clinical_audio_jobs
+ select j.id,j.storage_path,j.gemini_file_name,j.storage_deleted_at,j.gemini_deleted_at
+ from private.clinical_audio_jobs j
  where user_id=auth.uid() and created_at < now()-(select make_interval(mins => reservation_ttl_minutes) from private.clinical_audio_usage_config where id=true)
    and (lease_expires_at is null or lease_expires_at < now())
    and (storage_deleted_at is null or (gemini_file_name is not null and gemini_deleted_at is null))
