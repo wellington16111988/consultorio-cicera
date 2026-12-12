@@ -1,6 +1,7 @@
 -- P1: reserve and rate-limit private clinical audio uploads.
 create schema if not exists private;
 revoke all on schema private from public, anon, authenticated;
+grant usage on schema private to postgres, service_role;
 
 create table if not exists private.clinical_audio_usage_config (
   id boolean primary key default true check (id),
@@ -34,7 +35,7 @@ create or replace function public.reserve_clinical_audio_job(p_file_size_bytes b
 returns table(job_id uuid, storage_path text, max_file_size_bytes bigint)
 language plpgsql
 security definer
-set search_path = pg_catalog, private, public
+set search_path = pg_catalog, private, auth, extensions, public, auth, extensions
 as $$
 declare v_uid uuid := auth.uid(); v_cfg private.clinical_audio_usage_config%rowtype; v_id uuid;
 v_ext text;
@@ -61,13 +62,14 @@ revoke all on function public.reserve_clinical_audio_job(bigint,text) from publi
 grant execute on function public.reserve_clinical_audio_job(bigint,text) to authenticated;
 
 create or replace function public.can_upload_clinical_audio_object(p_storage_path text)
-returns boolean language sql stable security definer
-set search_path = pg_catalog, private
+returns boolean language sql volatile security definer
+set search_path = pg_catalog, private, auth
 as $$
   select exists (
     select 1 from private.clinical_audio_jobs j
     where j.user_id = auth.uid() and j.storage_path = p_storage_path
       and j.status = 'reserved' and j.created_at > now() - interval '120 minutes'
+      and j.file_size_bytes > 0
       and j.storage_deleted_at is null
   )
 $$;
@@ -91,7 +93,7 @@ revoke all on function public.claim_clinical_audio_job(uuid,text) from public, a
 grant execute on function public.claim_clinical_audio_job(uuid,text) to authenticated;
 
 create or replace function public.set_clinical_audio_gemini_file(p_job_id uuid,p_file_name text)
-returns boolean language plpgsql security definer set search_path=pg_catalog,private
+returns boolean language plpgsql security definer set search_path=pg_catalog,private,auth,extensions
 as $$
 begin
  update private.clinical_audio_jobs set gemini_file_name=p_file_name,updated_at=now()
