@@ -18,32 +18,29 @@ export type Database = {
         Row: {
           actor_user_id: string | null
           changed_at: string
+          changed_fields: string[]
           clinical_note_id: string
           event_type: string
           id: string
-          new_record: Json | null
-          old_record: NonNullable<Json>
           owner_user_id: string
         }
         ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           changed_at?: string
+          changed_fields?: string[]
           clinical_note_id: string
           event_type: string
           id?: string
-          new_record?: Json | null
-          old_record: NonNullable<Json>
           owner_user_id: string
         }
         Update: {
           actor_user_id?: string | null
           changed_at?: string
+          changed_fields?: string[]
           clinical_note_id?: string
           event_type?: string
           id?: string
-          new_record?: Json | null
-          old_record?: NonNullable<Json>
           owner_user_id?: string
         }
         Relationships: []
@@ -190,7 +187,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      can_upload_clinical_audio_object: { Args: { p_storage_path: string }; Returns: boolean }
+      claim_clinical_audio_job: { Args: { p_job_id: string; p_storage_path: string }; Returns: { job_id: string; storage_path: string; file_size_bytes: number; mime_type: string }[] }
+      finish_clinical_audio_job: { Args: { p_job_id: string; p_succeeded: boolean; p_storage_deleted: boolean; p_gemini_deleted: boolean }; Returns: boolean }
+      list_stale_clinical_audio_jobs: { Args: Record<PropertyKey, never>; Returns: { job_id: string; storage_path: string; gemini_file_name: string | null; storage_deleted_at: string | null; gemini_deleted_at: string | null }[] }
+      mark_clinical_audio_cleanup: { Args: { p_job_id: string; p_storage_deleted: boolean; p_gemini_deleted: boolean }; Returns: boolean }
+      reserve_clinical_audio_job: { Args: { p_file_size_bytes: number; p_mime_type: string }; Returns: { job_id: string; storage_path: string; max_file_size_bytes: number }[] }
+      set_clinical_audio_gemini_file: { Args: { p_job_id: string; p_file_name: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
