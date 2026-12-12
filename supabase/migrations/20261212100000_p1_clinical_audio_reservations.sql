@@ -124,10 +124,10 @@ language sql security definer set search_path=pg_catalog,private,auth
 as $$
  select j.id,j.storage_path,j.gemini_file_name,j.storage_deleted_at,j.gemini_deleted_at
  from private.clinical_audio_jobs j
- where user_id=auth.uid() and created_at < now()-(select make_interval(mins => reservation_ttl_minutes) from private.clinical_audio_usage_config where id=true)
-   and (lease_expires_at is null or lease_expires_at < now())
-   and (storage_deleted_at is null or (gemini_file_name is not null and gemini_deleted_at is null))
- order by created_at asc limit 20
+ where j.user_id=auth.uid() and j.created_at < now()-(select make_interval(mins => reservation_ttl_minutes) from private.clinical_audio_usage_config where id=true)
+   and (j.lease_expires_at is null or j.lease_expires_at < now())
+   and (j.storage_deleted_at is null or (j.gemini_file_name is not null and j.gemini_deleted_at is null))
+ order by j.created_at asc limit 20
 $$;
 revoke all on function public.list_stale_clinical_audio_jobs() from public,anon;
 grant execute on function public.list_stale_clinical_audio_jobs() to authenticated;
