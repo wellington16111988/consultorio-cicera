@@ -26,12 +26,12 @@ begin
     v_new := to_jsonb(new);
     v_note_id := new.id;
     v_owner_id := new.user_id;
-    select coalesce(array_agg(k order by k), '{}') into v_changed from jsonb_object_keys(v_new) as k;
+    select coalesce(array_agg(key order by key), '{}') into v_changed from jsonb_object_keys(v_new) as fields(key);
   elsif tg_op = 'DELETE' then
     v_old := to_jsonb(old);
     v_note_id := old.id;
     v_owner_id := old.user_id;
-    select coalesce(array_agg(k order by k), '{}') into v_changed from jsonb_object_keys(v_old) as k;
+    select coalesce(array_agg(key order by key), '{}') into v_changed from jsonb_object_keys(v_old) as fields(key);
   else
     v_old := to_jsonb(old);
     v_new := to_jsonb(new);
