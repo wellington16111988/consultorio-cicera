@@ -874,7 +874,7 @@ export function AttendanceAIView({
           <div className="flex items-center gap-3 p-4 rounded-lg bg-[#EDF2EE] border border-[#D4DDD7] text-[#1F3A32]">
             <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />
             <span className="text-sm font-medium">
-              A enviar e a analisar o áudio com Gemini 2.5 Flash. Áudios longos podem demorar alguns minutos; mantenha esta página aberta até terminar...
+              A enviar e a analisar o áudio com Gemini 3.5 Flash Lite. Áudios longos podem demorar alguns minutos; mantenha esta página aberta até terminar...
             </span>
           </div>
         )}
