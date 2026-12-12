@@ -17,7 +17,7 @@ const FIELD_LABELS: Record<string, string> = {
   updated_at: "Data de atualização",
 };
 
-export function ClinicalAuditView({ entries, patients, onRefresh }: ClinicalAuditViewProps) {
+export function ClinicalAuditView({ entries, onRefresh }: ClinicalAuditViewProps) {
   return (
     <section className="space-y-6">
       <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
