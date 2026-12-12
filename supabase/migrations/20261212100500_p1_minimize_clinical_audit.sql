@@ -12,7 +12,7 @@ create or replace function public.audit_clinical_note_change()
 returns trigger
 language plpgsql
 security definer
-set search_path = pg_catalog, public
+set search_path = pg_catalog
 as $$
 declare
   v_changed text[] := '{}';
