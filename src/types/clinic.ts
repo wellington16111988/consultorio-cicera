@@ -56,8 +56,7 @@ export interface ClinicalAuditEntry {
   clinicalNoteId: string;
   ownerUserId: string;
   actorUserId: string | null;
-  eventType: "UPDATE" | "DELETE";
-  oldRecord: Record<string, unknown>;
-  newRecord: Record<string, unknown> | null;
+  eventType: "INSERT" | "UPDATE" | "DELETE";
+  changedFields: string[];
   changedAt: string;
 }
