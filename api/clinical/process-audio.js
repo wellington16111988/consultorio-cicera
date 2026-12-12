@@ -258,6 +258,7 @@ Gera dois campos:
     statusCode = 500;
     result = { error: "O processamento terminou, mas não foi possível confirmar a eliminação de todos os ficheiros temporários. Verifique o armazenamento antes de voltar a enviar o áudio." };
   }
+  res.statusCode = statusCode;
   res.write(`data: ${JSON.stringify(result || { error: "Não foi possível processar o áudio." })}\n\n`);
   return res.end();
 }
