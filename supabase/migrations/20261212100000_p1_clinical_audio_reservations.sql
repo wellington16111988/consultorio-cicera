@@ -68,7 +68,7 @@ as $$
   select exists (
     select 1 from private.clinical_audio_jobs j
     where j.user_id = auth.uid() and j.storage_path = p_storage_path
-      and j.status = 'reserved' and j.created_at > now() - interval '120 minutes'
+      and j.status = 'reserved' and j.created_at > now() - (select make_interval(mins => reservation_ttl_minutes) from private.clinical_audio_usage_config where id=true)
       and j.file_size_bytes > 0
       and j.storage_deleted_at is null
   )
@@ -85,7 +85,7 @@ begin
   return query update private.clinical_audio_jobs j
     set status='processing', updated_at=now(), lease_expires_at=now()+interval '15 minutes'
     where j.id=p_job_id and j.user_id=auth.uid() and j.storage_path=p_storage_path
-      and j.status='reserved' and j.created_at>now()-interval '120 minutes'
+      and j.status='reserved' and j.created_at>now()-(select make_interval(mins => reservation_ttl_minutes) from private.clinical_audio_usage_config where id=true)
     returning j.id,j.storage_path,j.file_size_bytes,j.mime_type;
   if not found then raise exception 'audio reservation invalid or already used' using errcode='P0002'; end if;
 end $$;
@@ -124,7 +124,7 @@ language sql security definer set search_path=pg_catalog,private,auth
 as $$
  select id,storage_path,gemini_file_name,storage_deleted_at,gemini_deleted_at
  from private.clinical_audio_jobs
- where user_id=auth.uid() and created_at < now()-interval '120 minutes'
+ where user_id=auth.uid() and created_at < now()-(select make_interval(mins => reservation_ttl_minutes) from private.clinical_audio_usage_config where id=true)
    and (lease_expires_at is null or lease_expires_at < now())
    and (storage_deleted_at is null or (gemini_file_name is not null and gemini_deleted_at is null))
  order by created_at asc limit 20
