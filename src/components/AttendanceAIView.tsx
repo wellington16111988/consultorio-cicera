@@ -267,28 +267,28 @@ export function AttendanceAIView({
       }
 
       const normalizedMimeType = mimeType.split(";")[0].trim().toLowerCase();
-      const extensionByMime: Record<string, string> = {
-        "audio/webm": "webm",
-        "audio/mpeg": "mp3",
-        "audio/mp3": "mp3",
-        "audio/wav": "wav",
-        "audio/mp4": "m4a",
-        "audio/ogg": "ogg",
-      };
-      const extension = extensionByMime[normalizedMimeType];
-      if (!extension) {
-        throw new Error("Formato de áudio não suportado.");
+      const authorizeResponse = await fetch("/api/clinical/authorize-audio-upload", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${authSession.access_token}`,
+        },
+        body: JSON.stringify({ fileSizeBytes: blob.size, mimeType: normalizedMimeType }),
+        signal: controller.signal,
+      });
+      const authorization = await authorizeResponse.json().catch(() => null) as
+        | { jobId?: string; storagePath?: string; token?: string; error?: string }
+        | null;
+      if (!authorizeResponse.ok || !authorization?.jobId || !authorization.storagePath || !authorization.token) {
+        throw new Error(authorization?.error || "Não foi possível autorizar o envio do áudio.");
       }
 
-      const storagePath = `${authSession.user.id}/${crypto.randomUUID()}.${extension}`;
       const { error: uploadError } = await supabase.storage
         .from("clinical-audio")
-        .upload(storagePath, blob, {
+        .uploadToSignedUrl(authorization.storagePath, authorization.token, blob, {
           contentType: normalizedMimeType,
           cacheControl: "60",
-          upsert: false,
         });
-
       if (uploadError) {
         throw new Error(`Não foi possível enviar o áudio para processamento: ${uploadError.message}`);
       }
@@ -300,7 +300,8 @@ export function AttendanceAIView({
           Authorization: `Bearer ${authSession.access_token}`,
         },
         body: JSON.stringify({
-          storagePath,
+          jobId: authorization.jobId,
+          storagePath: authorization.storagePath,
           mimeType: normalizedMimeType,
         }),
         signal: controller.signal,

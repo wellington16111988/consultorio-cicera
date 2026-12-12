@@ -1,5 +1,6 @@
 import { GoogleGenAI, createPartFromUri } from "@google/genai";
 import { createClient } from "@supabase/supabase-js";
+import { maintainClinicalAudio } from "./_audio-maintenance.js";
 import { createWriteStream } from "node:fs";
 import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -87,9 +88,10 @@ export default async function handler(req, res) {
 
   const body = req.body && typeof req.body === "object" ? req.body : {};
   const storagePath = typeof body.storagePath === "string" ? body.storagePath : "";
+  const jobId = typeof body.jobId === "string" ? body.jobId : "";
   const mimeType = typeof body.mimeType === "string" ? body.mimeType.split(";")[0].trim().toLowerCase() : "";
   const userId = userData.user.id;
-  if (!storagePath || !storagePath.startsWith(`${userId}/`) || storagePath.includes("..") ||
+  if (!jobId || !storagePath || !storagePath.startsWith(`${userId}/`) || storagePath.includes("..") ||
       storagePath.startsWith("/") || !MIME_TYPES.has(mimeType)) {
     return res.status(400).json({ error: "Ficheiro ou formato de áudio inválido." });
   }
@@ -100,6 +102,10 @@ export default async function handler(req, res) {
   let result = null;
   let statusCode = 502;
   let cleanupConfirmed = true;
+  let storageDeleted = false;
+  let geminiDeleted = !geminiFile;
+  let claimedJob = null;
+  let succeeded = false;
   res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
   res.setHeader("Cache-Control", "no-cache, no-transform");
   res.setHeader("Connection", "keep-alive");
@@ -113,6 +119,13 @@ export default async function handler(req, res) {
     const geminiKey = process.env.GEMINI_API_KEY;
     if (!geminiKey) throw new Error("CONFIG_GEMINI_MISSING");
     ai = new GoogleGenAI({ apiKey: geminiKey });
+    await maintainClinicalAudio(supabase, ai);
+    const { data: claimed, error: claimError } = await supabase.rpc("claim_clinical_audio_job", {
+      p_job_id: jobId, p_storage_path: storagePath,
+    });
+    if (claimError || !claimed?.[0]) throw new Error("A reserva do áudio é inválida, expirou ou já foi utilizada.");
+    claimedJob = claimed[0];
+    if (claimedJob.file_size_bytes > MAX_AUDIO_BYTES || claimedJob.mime_type !== mimeType) throw new Error("Os metadados do áudio não correspondem à reserva.");
 
     const { data: signedData, error: signedUrlError } = await supabase.storage
       .from("clinical-audio").createSignedUrl(storagePath, 300);
@@ -121,7 +134,7 @@ export default async function handler(req, res) {
     const downloadResponse = await fetch(signedData.signedUrl);
     if (!downloadResponse.ok || !downloadResponse.body) throw new Error("Não foi possível descarregar o áudio privado para processamento.");
     const declaredLength = Number(downloadResponse.headers.get("content-length") || 0);
-    if (declaredLength > MAX_AUDIO_BYTES) throw new Error("AUDIO_TOO_LARGE");
+    if (declaredLength > MAX_AUDIO_BYTES || (declaredLength && declaredLength !== Number(claimedJob.file_size_bytes))) throw new Error("AUDIO_TOO_LARGE");
 
     const extensions = { "audio/webm": "webm", "audio/mpeg": "mp3", "audio/mp3": "mp3", "audio/wav": "wav", "audio/mp4": "m4a", "audio/ogg": "ogg" };
     tempFilePath = join(tmpdir(), `clinical-audio-${randomUUID()}.${extensions[mimeType]}`);
@@ -135,10 +148,13 @@ export default async function handler(req, res) {
     });
     await pipeline(Readable.fromWeb(downloadResponse.body), sizeGuard, createWriteStream(tempFilePath, { flags: "wx" }));
     if (downloadedBytes === 0) throw new Error("O ficheiro de áudio está vazio.");
+    if (downloadedBytes !== Number(claimedJob.file_size_bytes)) throw new Error("O tamanho do áudio não corresponde à reserva.");
 
     // Files API is the recommended path for audio files above 20 MB.
     geminiFile = await ai.files.upload({ file: tempFilePath, config: { mimeType } });
     if (!geminiFile?.name || !geminiFile?.uri) throw new Error("O Gemini não devolveu uma referência válida para o ficheiro.");
+    const { data: geminiReferenceSaved, error: geminiReferenceError } = await supabase.rpc("set_clinical_audio_gemini_file", {p_job_id:jobId,p_file_name:geminiFile.name});
+    if (geminiReferenceError || geminiReferenceSaved !== true) throw new Error("Não foi possível registar a referência temporária do ficheiro Gemini.");
     geminiFile = await waitForGeminiFile(ai, geminiFile);
 
     const systemInstruction = `És uma assistente técnica de apoio à documentação clínica psicológica.
@@ -188,6 +204,7 @@ Gera dois campos:
     }
     result = { evolucaoClinica: parsed.evolucaoClinica, transcricaoLimpa: parsed.transcricaoLimpa };
     statusCode = 200;
+    succeeded = true;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error || "");
     const provider = getProviderError(error);
@@ -217,22 +234,31 @@ Gera dois campos:
   } finally {
     clearInterval(heartbeat);
     if (geminiFile?.name && ai) {
-      cleanupConfirmed = (await retryCleanup(() => ai.files.delete({ name: geminiFile.name }))) && cleanupConfirmed;
+      geminiDeleted = await retryCleanup(() => ai.files.delete({ name: geminiFile.name }));
+      cleanupConfirmed = geminiDeleted && cleanupConfirmed;
     }
     if (tempFilePath) {
       cleanupConfirmed = (await retryCleanup(() => rm(tempFilePath, { force: true }))) && cleanupConfirmed;
     }
     // This also runs when GEMINI_API_KEY is missing or Gemini processing fails.
-    cleanupConfirmed = (await retryCleanup(async () => {
-      const { error } = await supabase.storage.from("clinical-audio").remove([storagePath]);
-      if (error) throw error;
-    })) && cleanupConfirmed;
+    if (claimedJob) {
+      storageDeleted = await retryCleanup(async () => {
+        const { error } = await supabase.storage.from("clinical-audio").remove([storagePath]);
+        if (error) throw error;
+      });
+      cleanupConfirmed = storageDeleted && cleanupConfirmed;
+      await supabase.rpc("finish_clinical_audio_job", {
+        p_job_id:jobId,p_succeeded:succeeded && cleanupConfirmed,
+        p_storage_deleted:storageDeleted,p_gemini_deleted:geminiDeleted,
+      });
+    }
   }
 
   if (!cleanupConfirmed) {
     statusCode = 500;
     result = { error: "O processamento terminou, mas não foi possível confirmar a eliminação de todos os ficheiros temporários. Verifique o armazenamento antes de voltar a enviar o áudio." };
   }
+  res.statusCode = statusCode;
   res.write(`data: ${JSON.stringify(result || { error: "Não foi possível processar o áudio." })}\n\n`);
   return res.end();
 }

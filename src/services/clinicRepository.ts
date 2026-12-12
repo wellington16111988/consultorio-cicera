@@ -315,7 +315,7 @@ class SupabaseClinicRepository implements ClinicRepository {
   async loadClinicalAuditLog(): Promise<import("../types/clinic").ClinicalAuditEntry[]> {
     const { data, error } = await supabase
       .from("clinical_note_audit_log")
-      .select("id, clinical_note_id, owner_user_id, actor_user_id, event_type, old_record, new_record, changed_at")
+      .select("id, clinical_note_id, owner_user_id, actor_user_id, event_type, changed_fields, changed_at")
       .order("changed_at", { ascending: false })
       .limit(200);
 
@@ -328,9 +328,8 @@ class SupabaseClinicRepository implements ClinicRepository {
       clinicalNoteId: row.clinical_note_id,
       ownerUserId: row.owner_user_id,
       actorUserId: row.actor_user_id,
-      eventType: row.event_type as "UPDATE" | "DELETE",
-      oldRecord: (row.old_record ?? {}) as Record<string, unknown>,
-      newRecord: row.new_record as Record<string, unknown> | null,
+      eventType: row.event_type as "INSERT" | "UPDATE" | "DELETE",
+      changedFields: row.changed_fields ?? [],
       changedAt: row.changed_at,
     }));
   }
