@@ -35,7 +35,7 @@ create or replace function public.reserve_clinical_audio_job(p_file_size_bytes b
 returns table(job_id uuid, storage_path text, max_file_size_bytes bigint)
 language plpgsql
 security definer
-set search_path = pg_catalog, private, auth, extensions, public, auth, extensions
+set search_path = pg_catalog, private, auth
 as $$
 declare v_uid uuid := auth.uid(); v_cfg private.clinical_audio_usage_config%rowtype; v_id uuid;
 v_ext text;
@@ -78,7 +78,7 @@ grant execute on function public.can_upload_clinical_audio_object(text) to authe
 
 create or replace function public.claim_clinical_audio_job(p_job_id uuid, p_storage_path text)
 returns table(job_id uuid, storage_path text, file_size_bytes bigint, mime_type text)
-language plpgsql security definer set search_path = pg_catalog, private
+language plpgsql security definer set search_path = pg_catalog, private, auth
 as $$
 begin
   if auth.uid() is null then raise exception 'authentication required' using errcode='28000'; end if;
@@ -104,7 +104,7 @@ revoke all on function public.set_clinical_audio_gemini_file(uuid,text) from pub
 grant execute on function public.set_clinical_audio_gemini_file(uuid,text) to authenticated;
 
 create or replace function public.finish_clinical_audio_job(p_job_id uuid,p_succeeded boolean,p_storage_deleted boolean,p_gemini_deleted boolean)
-returns boolean language plpgsql security definer set search_path=pg_catalog,private
+returns boolean language plpgsql security definer set search_path=pg_catalog,private,auth
 as $$
 begin
  update private.clinical_audio_jobs set
@@ -120,7 +120,7 @@ grant execute on function public.finish_clinical_audio_job(uuid,boolean,boolean,
 
 create or replace function public.list_stale_clinical_audio_jobs()
 returns table(job_id uuid,storage_path text,gemini_file_name text,storage_deleted_at timestamptz,gemini_deleted_at timestamptz)
-language sql security definer set search_path=pg_catalog,private
+language sql security definer set search_path=pg_catalog,private,auth
 as $$
  select id,storage_path,gemini_file_name,storage_deleted_at,gemini_deleted_at
  from private.clinical_audio_jobs
